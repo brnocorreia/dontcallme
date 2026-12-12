@@ -1,0 +1,63 @@
+package io.github.brnocorreia.dontcallme
+
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+import io.github.brnocorreia.dontcallme.data.Preferences
+import java.time.Instant
+import java.time.ZonedDateTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/** Botão das Configurações Rápidas: pausa por 1 hora ou encerra a pausa. */
+class PauseTileService : TileService() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val preferences by lazy { Preferences(this) }
+    private var updates: Job? = null
+
+    override fun onStartListening() {
+        updates?.cancel()
+        updates = scope.launch { preferences.activePause.collect(::show) }
+    }
+
+    override fun onStopListening() {
+        updates?.cancel()
+    }
+
+    override fun onClick() {
+        if (isPaused(preferences.pausedUntil, Instant.now())) {
+            preferences.endPause()
+        } else {
+            preferences.pauseUntil(PauseOption.OneHour.endFrom(ZonedDateTime.now()))
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun show(pausedUntil: Instant?) {
+        val tile = qsTile ?: return
+        when {
+            // Sem proteção não há o que pausar, e mostrar "Ativo" seria falso.
+            !isProtectionActive(this) -> {
+                tile.state = Tile.STATE_UNAVAILABLE
+                tile.subtitle = getString(R.string.protection_inactive)
+            }
+            pausedUntil != null -> {
+                tile.state = Tile.STATE_INACTIVE
+                tile.subtitle = getString(R.string.tile_paused, formatTime(this, pausedUntil))
+            }
+            else -> {
+                tile.state = Tile.STATE_ACTIVE
+                tile.subtitle = getString(R.string.tile_active)
+            }
+        }
+        tile.stateDescription = tile.subtitle
+        tile.updateTile()
+    }
+}

@@ -79,6 +79,7 @@ Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
 | Número fora dos contatos, proteção ativa | `mCallState=0`, nada na tela e nenhum aviso de chamada perdida |
 | Número em Liberados, exato ou por prefixo | `mCallState=1` e a chamada aparece |
 | Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
+| Bloqueio pausado | `mCallState=1` e a chamada aparece |
 | Proteção inativa | `mCallState=1` e a chamada aparece |
 
 O estado pode passar por 1 por um instante, enquanto o Android consulta o app. Para ver a resposta do app à última ligação:
@@ -88,6 +89,12 @@ adb shell dumpsys telecom | grep SCREENING_COMPLETED | tail -1   # Reject = bloq
 ```
 
 A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
+
+Para adicionar o botão de pausa às Configurações Rápidas sem arrastá-lo:
+
+```sh
+adb shell cmd statusbar add-tile io.github.brnocorreia.dontcallme/.PauseTileService
+```
 
 ## Privacidade
 

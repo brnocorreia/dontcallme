@@ -3,6 +3,8 @@ package io.github.brnocorreia.dontcallme
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import io.github.brnocorreia.dontcallme.data.AppDatabase
+import io.github.brnocorreia.dontcallme.data.Preferences
+import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,7 +23,13 @@ class CallFilterService : CallScreeningService() {
             val allowed = AppDatabase.get(this@CallFilterService).allowedDao()
                 .patterns()
                 .map(AllowedPattern::fromStored)
-            val response = when (decideCall(callDetails.handle?.schemeSpecificPart, allowed)) {
+            val decision = decideCall(
+                number = callDetails.handle?.schemeSpecificPart,
+                allowed = allowed,
+                pausedUntil = Preferences(this@CallFilterService).pausedUntil,
+                now = Instant.now(),
+            )
+            val response = when (decision) {
                 is CallDecision.Allow -> CallResponse.Builder().build()
                 is CallDecision.Block -> rejectCall()
             }
