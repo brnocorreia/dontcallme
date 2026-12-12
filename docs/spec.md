@@ -84,7 +84,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Interface:** Jetpack Compose, em português, com tema claro e escuro do sistema. Três telas: Início (estado, pausa e histórico), Liberados e Configurações.
 - **Armazenamento:** banco local para liberados, histórico e ligações feitas; preferências locais para configurações e pausa. O backup automático do Android fica desligado.
 - **Permissões:** somente notificações. Sem permissão de internet.
-- **Versões:** do Android 14 (API 34) em diante, compilando para o Android 16 (API 36).
+- **Versões:** do Android 14 (API 34) em diante, compilando com a API 37 e seguindo as regras de comportamento do Android 16 (`targetSdk` 36).
 
 ## Validação
 

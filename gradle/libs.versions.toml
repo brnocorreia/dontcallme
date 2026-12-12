@@ -1,10 +1,10 @@
 [versions]
-# Combinação dentro das faixas documentadas por Kotlin, AGP e Gradle (9.7.0, no wrapper).
-agp = "9.3.1"
-kotlin = "2.4.21"
+# Combinação dentro das faixas documentadas por Kotlin, AGP e Gradle (9.8.1, no wrapper).
+agp = "9.4.1"
+kotlin = "2.5.0"
 activity = "1.13.0"
-# Última BOM que aceita compileSdk 36. A partir da 2026.08.00, o Compose exige a API 37.
-composeBom = "2026.06.01"
+# Última BOM que aceita a plataforma 37.0. A partir da 2026.11.01, o Compose exige a 37.1.
+composeBom = "2026.09.00"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }

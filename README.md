@@ -26,7 +26,7 @@ Nos demais casos, é bloqueada.
 ### Preparar
 
 - Android Studio, que já traz o Java usado na compilação.
-- Pelo SDK Manager: Android SDK Platform 36, Build-Tools 36.0.0 e uma imagem de emulador com Android 16 (API 36).
+- Pelo SDK Manager: Android SDK Platform 37.0, Build-Tools 36.0.0 e uma imagem de emulador com Android 16 (API 36).
 - O Gradle não precisa ser instalado: `./gradlew` baixa a versão certa.
 
 Na linha de comando, informe onde estão o Java e o SDK. No Mac, com os caminhos padrão:
