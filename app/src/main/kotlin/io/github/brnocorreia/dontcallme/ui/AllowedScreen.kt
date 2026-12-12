@@ -1,138 +1,289 @@
 package io.github.brnocorreia.dontcallme.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.brnocorreia.dontcallme.AllowedPattern
 import io.github.brnocorreia.dontcallme.R
+import io.github.brnocorreia.dontcallme.areaCode
 import io.github.brnocorreia.dontcallme.data.AllowedEntry
 import io.github.brnocorreia.dontcallme.data.AppDatabase
-import kotlinx.coroutines.launch
+import io.github.brnocorreia.dontcallme.formatNumber
 
 private const val NEW_ENTRY = 0L
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AllowedScreen(modifier: Modifier = Modifier) {
+fun AllowedScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val haptics = LocalHapticFeedback.current
     val dao = remember(context) { AppDatabase.get(context).allowedDao() }
-    val scope = rememberCoroutineScope()
     val entries by remember(dao) { dao.observeAll() }.collectAsStateWithLifecycle(null)
 
-    // Guardados por id, para os diálogos continuarem abertos ao girar a tela.
+    // Guardado por id, para a edição continuar aberta ao girar a tela.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var removingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    // Nulo enquanto o banco é lido, para não piscar a mensagem de lista vazia.
-    val loaded = entries ?: return
+    val list = rememberLazyListState()
+    val atTop by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 } }
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    Box(modifier.fillMaxSize()) {
-        if (loaded.isEmpty()) {
-            EmptyState(stringResource(R.string.allowed_empty))
-        } else {
-            AllowedList(
-                entries = loaded,
-                onEdit = { editingId = it.id },
-                onRemove = { removingId = it.id },
+    fun add() {
+        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        editingId = NEW_ENTRY
+    }
+
+    fun remove(entry: AllowedEntry) {
+        undo.launch {
+            dao.delete(entry)
+            Undoable(
+                message = resources.getString(R.string.allowed_removed_message, entry.label),
+                // Com id novo, o item volta no lugar em vez de retomar o deslize que o removeu.
+                undo = { dao.insert(entry.copy(id = NEW_ENTRY)) },
             )
-        }
-        FloatingActionButton(
-            onClick = { editingId = NEW_ENTRY },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-        ) {
-            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.allowed_add))
         }
     }
 
-    editingId?.let { id ->
-        AllowedEntryDialog(
-            entry = loaded.find { it.id == id },
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(R.string.allowed_title)) },
+                subtitle = {
+                    Text(
+                        text = stringResource(R.string.allowed_subtitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        floatingActionButton = {
+            // Com a lista vazia, o botão fica no meio da tela.
+            if (!entries.isNullOrEmpty()) {
+                ExtendedFloatingActionButton(
+                    text = { Text(stringResource(R.string.allowed_add)) },
+                    icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.allowed_add)) },
+                    onClick = ::add,
+                    expanded = atTop,
+                )
+            }
+        },
+        snackbarHost = { UndoSnackbarHost(undo) },
+    ) { innerPadding ->
+        val loaded = entries
+        when {
+            loaded == null -> LoadingList(Modifier.padding(innerPadding).padding(16.dp))
+            loaded.isEmpty() -> EmptyAllowed(onAdd = ::add, modifier = Modifier.padding(innerPadding))
+            else -> AllowedList(
+                entries = loaded,
+                state = list,
+                contentPadding = innerPadding,
+                onEdit = { editingId = it.id },
+                onRemove = ::remove,
+            )
+        }
+    }
+
+    // Espera a leitura, para a edição não abrir em branco ao girar a tela.
+    val id = editingId
+    if (id != null && entries != null) {
+        AllowedEntrySheet(
+            entry = entries?.find { it.id == id },
             onSave = { entry ->
                 if (entry.id == NEW_ENTRY) dao.insert(entry) != -1L else dao.update(entry) > 0
+            },
+            onRemove = {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                remove(it)
             },
             onDismiss = { editingId = null },
         )
     }
+}
 
-    loaded.find { it.id == removingId }?.let { entry ->
-        RemoveDialog(
-            entry = entry,
-            onConfirm = {
-                removingId = null
-                scope.launch { dao.delete(entry) }
-            },
-            onDismiss = { removingId = null },
-        )
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EmptyAllowed(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyState(
+            title = stringResource(R.string.allowed_empty),
+            description = stringResource(R.string.allowed_empty_description),
+            mood = Mood.Awake,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        ) {
+            Button(
+                onClick = onAdd,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) {
+                Icon(painterResource(R.drawable.ic_add), null, Modifier.padding(end = 8.dp))
+                Text(stringResource(R.string.allowed_add), style = MaterialTheme.typography.titleMedium)
+            }
+        }
     }
 }
 
 @Composable
 private fun AllowedList(
     entries: List<AllowedEntry>,
+    state: LazyListState,
+    contentPadding: PaddingValues,
     onEdit: (AllowedEntry) -> Unit,
     onRemove: (AllowedEntry) -> Unit,
 ) {
     // O espaço no fim impede que o botão de adicionar cubra o último item.
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
-        items(entries, key = { it.id }) { entry ->
-            ListItem(
-                headlineContent = { Text(entry.label) },
-                supportingContent = entry.nickname?.let { { Text(entry.pattern) } },
-                trailingContent = {
-                    IconButton(onClick = { onRemove(entry) }) {
-                        Icon(
-                            painterResource(R.drawable.ic_remove),
-                            stringResource(R.string.allowed_remove, entry.label),
-                        )
-                    }
-                },
-                modifier = Modifier.clickable(
-                    onClickLabel = stringResource(R.string.allowed_edit),
-                    onClick = { onEdit(entry) },
-                ),
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding),
+        state = state,
+        contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
+    ) {
+        itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
+            AllowedItem(
+                entry = entry,
+                index = index,
+                count = entries.size,
+                onEdit = { onEdit(entry) },
+                onRemove = { onRemove(entry) },
+                modifier = Modifier.animateItem(),
             )
         }
     }
 }
 
+/** Toque para editar, deslize para remover. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RemoveDialog(entry: AllowedEntry, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.allowed_remove_title)) },
-        text = { Text(stringResource(R.string.allowed_remove_description, entry.label)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.remove)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-    )
+private fun AllowedItem(
+    entry: AllowedEntry,
+    index: Int,
+    count: Int,
+    onEdit: () -> Unit,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    val swipe = rememberSwipeToDismissBoxState()
+    val willRemove = swipe.targetValue != SwipeToDismissBoxValue.Settled
+    var wasRemoving by remember { mutableStateOf(false) }
+    LaunchedEffect(willRemove) {
+        if (willRemove != wasRemoving) {
+            haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+        }
+        wasRemoving = willRemove
+    }
+
+    val removeLabel = stringResource(R.string.allowed_remove, entry.label)
+    SwipeToDismissBox(
+        state = swipe,
+        modifier = modifier.listItemSpacing(index, count),
+        enableDismissFromStartToEnd = false,
+        backgroundContent = { SwipeBackground(willRemove) },
+        onDismiss = { onRemove() },
+    ) {
+        val prefix = AllowedPattern.fromStored(entry.pattern).isPrefix
+        val number = formatNumber(entry.pattern)
+        val detail = if (prefix) stringResource(R.string.allowed_prefix, number) else number
+        SegmentedListItem(
+            onClick = onEdit,
+            shapes = ListItemDefaults.segmentedShapes(index, count),
+            colors = listItemColors(),
+            leadingContent = {
+                Avatar(
+                    seed = entry.pattern,
+                    label = entry.nickname?.let(::initial) ?: if (prefix) "*" else areaCode(entry.pattern),
+                )
+            },
+            supportingContent = entry.nickname?.let { { Text(detail) } },
+            modifier = Modifier.semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(removeLabel) {
+                        onRemove()
+                        true
+                    },
+                )
+            },
+        ) {
+            Text(
+                text = entry.nickname ?: detail,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
-private val AllowedEntry.label: String get() = nickname ?: pattern
+/** A cor se intensifica quando soltar já remove. */
+@Composable
+private fun SwipeBackground(willRemove: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = if (willRemove) colors.error else colors.errorContainer,
+        contentColor = if (willRemove) colors.onError else colors.onErrorContainer,
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Box(Modifier.padding(horizontal = 24.dp), contentAlignment = Alignment.CenterEnd) {
+            Icon(painterResource(R.drawable.ic_delete), null, Modifier.size(24.dp))
+        }
+    }
+}
+
+/** Primeira letra, sem cortar ao meio emojis e letras acentuadas. */
+private fun initial(nickname: String): String =
+    Regex("""\X""").find(nickname)?.value.orEmpty().uppercase()
+
+private val AllowedEntry.label: String get() = nickname ?: formatNumber(pattern)

@@ -4,9 +4,11 @@ package io.github.brnocorreia.dontcallme
 @JvmInline
 value class AllowedPattern private constructor(val value: String) {
 
+    val isPrefix: Boolean get() = value.endsWith(PREFIX_MARK)
+
     /** [number] precisa estar normalizado. */
     fun matches(number: String): Boolean =
-        if (value.endsWith(PREFIX_MARK)) {
+        if (isPrefix) {
             number.startsWith(value.dropLast(1))
         } else {
             number == value
