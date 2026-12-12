@@ -4,7 +4,7 @@
 
     <string name="home_title">Início</string>
     <string name="protection_active">Proteção ativa</string>
-    <string name="protection_active_description">Ligações de números que não estão nos seus contatos não tocam.</string>
+    <string name="protection_active_description">Só tocam ligações dos seus contatos e dos números liberados.</string>
     <string name="protection_inactive">Proteção inativa</string>
     <string name="protection_inactive_description">Para bloquear desconhecidos, o Don\'t Call Me precisa ser o app padrão de identificação de chamadas e spam.</string>
     <string name="protection_activate">Ativar proteção</string>
@@ -12,6 +12,25 @@
 
     <string name="allowed_title">Liberados</string>
     <string name="allowed_empty">Nenhum número liberado</string>
+    <string name="allowed_add">Adicionar liberado</string>
+    <string name="allowed_edit">Editar liberado</string>
+    <string name="allowed_remove">Remover %1$s</string>
+    <string name="allowed_remove_title">Remover liberado?</string>
+    <string name="allowed_remove_description">%1$s deixará de tocar se não estiver nos seus contatos.</string>
+    <string name="allowed_number">Número ou prefixo</string>
+    <string name="allowed_number_hint">Com DDD. Para liberar um prefixo, termine com *, como em 113003*</string>
+    <string name="allowed_nickname">Apelido (opcional)</string>
+    <string name="allowed_error_empty">Digite um número ou prefixo.</string>
+    <string name="allowed_error_characters">Use só números, + no início e * no fim.</string>
+    <string name="allowed_error_prefix_empty">Digite ao menos um número antes do *.</string>
+    <string name="allowed_error_area_code">Inclua o DDD antes do número.</string>
+    <string name="allowed_error_country_code">Para números de outros países, comece com + e o código do país.</string>
+    <string name="allowed_error_invalid">Número inválido. Confira os dígitos.</string>
+    <string name="allowed_error_duplicate">Este número ou prefixo já está na lista.</string>
+
+    <string name="save">Salvar</string>
+    <string name="remove">Remover</string>
+    <string name="cancel">Cancelar</string>
 
     <string name="settings_title">Configurações</string>
     <string name="settings_empty">Nenhuma configuração disponível</string>
