@@ -1,0 +1,17 @@
+[versions]
+# Combinação dentro das faixas documentadas por Kotlin, AGP e Gradle (9.8.1, no wrapper).
+agp = "9.4.1"
+kotlin = "2.5.0"
+activity = "1.13.0"
+# Última BOM que aceita a plataforma 37.0. A partir da 2026.11.01, o Compose exige a 37.1.
+composeBom = "2026.09.00"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
