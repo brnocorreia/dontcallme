@@ -33,7 +33,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
 import io.github.brnocorreia.dontcallme.R
 
-private const val ROUTINES = "Routines"
+/** Uma chave por aba: ao trocar depressa, as rotinas de duas abas podem estar na tela ao mesmo tempo. */
+private fun stateKey(screen: Screen, routines: Boolean) = if (routines) "${screen.name}/routines" else screen.name
 
 /** [start] só vale ao abrir: ao recriar a tela, fica a aba em que o usuário estava. */
 @Composable
@@ -55,7 +56,7 @@ fun DontCallMeApp(start: Screen) {
     fun openRoutines() {
         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
         // Sempre abre no começo da lista.
-        screenStates.removeState(ROUTINES)
+        screenStates.removeState(stateKey(current, routines = true))
         routinesOpen = true
     }
 
@@ -98,7 +99,7 @@ fun DontCallMeApp(start: Screen) {
             },
             label = "tela",
         ) { (screen, routines) ->
-            screenStates.SaveableStateProvider(if (routines) ROUTINES else screen.name) {
+            screenStates.SaveableStateProvider(stateKey(screen, routines)) {
                 if (routines) {
                     RoutinesScreen(protection.routines, undo, onBack = { routinesOpen = false })
                     return@SaveableStateProvider
