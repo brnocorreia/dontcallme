@@ -45,7 +45,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Dorme enquanto o app bloqueia, acorda na pausa e se assusta sem proteção. */
+/** Dorme enquanto o app bloqueia, acorda na pausa e fora do horário, e se assusta sem proteção. */
 enum class Mood { Asleep, Awake, Alarmed }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

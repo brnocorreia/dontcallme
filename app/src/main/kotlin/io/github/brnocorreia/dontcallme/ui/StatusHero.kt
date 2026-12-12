@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import io.github.brnocorreia.dontcallme.Pause
+import io.github.brnocorreia.dontcallme.Blocking
 import io.github.brnocorreia.dontcallme.PauseOption
 import io.github.brnocorreia.dontcallme.R
 import java.time.Instant
@@ -151,13 +151,14 @@ private class HeroGeometry(density: Density, val statusBar: Int) {
 fun StatusHero(
     mood: Mood,
     state: HeroState,
-    pause: Pause?,
+    blocking: Blocking,
     showDefaultApps: Boolean,
     onActivate: () -> Unit,
     onOpenDefaultApps: () -> Unit,
     onPause: (PauseOption) -> Unit,
     onCustomPause: () -> Unit,
     onEndPause: () -> Unit,
+    onOpenRoutines: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var from by remember { mutableStateOf(mood) }
@@ -174,8 +175,8 @@ fun StatusHero(
     val changing = from != to
 
     // A pausa encerrada continua na tela até ser coberta.
-    var shownPause by remember { mutableStateOf(pause ?: Pause(Instant.now())) }
-    if (pause != null) shownPause = pause
+    var shownOff by remember { mutableStateOf(blocking as? Blocking.Off ?: Blocking.OffHours(Instant.now())) }
+    if (blocking is Blocking.Off) shownOff = blocking
 
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
@@ -201,11 +202,11 @@ fun StatusHero(
         content = {
             moods.forEach { layer ->
                 key(layer) {
-                    HeroLayer(layer, state, geometry, shownPause, Modifier.layoutId(layer)) {
+                    HeroLayer(layer, state, geometry, shownOff, Modifier.layoutId(layer)) {
                         val colors = heroColors(layer)
                         when (layer) {
                             Mood.Asleep -> PauseOptions(colors.content, onPause, onCustomPause)
-                            Mood.Awake -> PauseCountdown(shownPause, colors, onEndPause)
+                            Mood.Awake -> ResumeCountdown(shownOff, colors, onEndPause, onOpenRoutines)
                             Mood.Alarmed -> Activation(showDefaultApps, colors, onActivate, onOpenDefaultApps)
                         }
                     }
@@ -256,15 +257,18 @@ private fun HeroLayer(
     mood: Mood,
     state: HeroState,
     geometry: HeroGeometry,
-    pause: Pause,
+    off: Blocking.Off,
     modifier: Modifier,
     controls: @Composable () -> Unit,
 ) {
     val colors = heroColors(mood)
     val (title, description) = when (mood) {
         Mood.Asleep -> R.string.protection_active to R.string.protection_active_description
-        Mood.Awake -> R.string.protection_paused to
-            if (pause.emergency) R.string.protection_paused_emergency else R.string.protection_paused_description
+        Mood.Awake -> when (off) {
+            is Blocking.OffHours -> R.string.off_hours to R.string.off_hours_description
+            is Blocking.Paused -> R.string.protection_paused to
+                if (off.pause.emergency) R.string.protection_paused_emergency else R.string.protection_paused_description
+        }
         Mood.Alarmed -> R.string.protection_inactive to R.string.protection_inactive_description
     }
     Layout(
@@ -297,7 +301,7 @@ private fun HeroLayer(
             }
             // Só com o topo minimizado.
             Text(
-                text = if (mood == Mood.Awake && pause.end != null) remainingTime(pause.end) else "",
+                text = off.resumesAt?.takeIf { mood == Mood.Awake }?.let { remainingTime(it) }.orEmpty(),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.content,
                 maxLines = 1,

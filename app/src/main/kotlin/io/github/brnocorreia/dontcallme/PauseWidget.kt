@@ -14,7 +14,6 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import io.github.brnocorreia.dontcallme.data.AppDatabase
-import io.github.brnocorreia.dontcallme.data.Preferences
 import java.time.Duration
 import java.time.Instant
 
@@ -51,6 +50,12 @@ class PauseWidget : AppWidgetProvider() {
             R.color.hero_awake_container,
             R.color.hero_awake_content,
         )
+        private val offHours = Look(
+            R.string.off_hours,
+            R.drawable.widget_mascot_awake,
+            R.color.hero_awake_container,
+            R.color.hero_awake_content,
+        )
         private val inactive = Look(
             R.string.protection_inactive,
             R.drawable.widget_mascot_alarmed,
@@ -74,15 +79,12 @@ class PauseWidget : AppWidgetProvider() {
             if (manager.getAppWidgetIds(component(context)).isEmpty()) return
             val blocks = recentBlocks(context)
             val protected = isProtectionActive(context)
-            val pause = Preferences(context).pause?.takeIf { protected && it.isActive(Instant.now()) }
-            manager.updateAppWidget(component(context), views(context, protected, pause, blocks?.size))
+            val blocking = if (protected) currentBlocking(context) else null
+            manager.updateAppWidget(component(context), views(context, blocking, blocks?.size))
 
-            // O texto muda no fim da pausa ou quando o bloqueio mais antigo sai da contagem.
-            val next = when {
-                pause != null -> pause.end
-                protected -> blocks?.firstOrNull()?.plus(COUNT_WINDOW)
-                else -> null
-            }
+            // O texto muda com o estado ou quando o bloqueio mais antigo sai da contagem.
+            val oldestLeaves = blocks?.firstOrNull()?.plus(COUNT_WINDOW).takeIf { blocking is Blocking.Active }
+            val next = listOfNotNull(blocking?.until, oldestLeaves).minOrNull()
             if (next != null) scheduleUpdate(context, next) else cancelUpdate(context)
         }
 
@@ -97,19 +99,21 @@ class PauseWidget : AppWidgetProvider() {
                 null
             }
 
-        private fun subtitle(context: Context, protected: Boolean, pause: Pause?, blocks: Int?): String? = when {
-            !protected -> null
+        /** [blocking] é nulo sem proteção. */
+        private fun subtitle(context: Context, blocking: Blocking?, blocks: Int?): String? = when {
+            blocking == null -> null
             // Com a hora do fim, o texto não engana se o widget demorar a atualizar.
-            pause != null -> formatPauseEnd(context, pause)
+            blocking is Blocking.Off -> formatResume(context, blocking)
             blocks == null || blocks == 0 -> null
             else -> context.resources.getQuantityString(R.plurals.widget_blocks, blocks, blocks)
         }
 
-        private fun views(context: Context, protected: Boolean, pause: Pause?, blocks: Int?): RemoteViews {
-            val look = when {
-                !protected -> inactive
-                pause != null -> paused
-                else -> active
+        private fun views(context: Context, blocking: Blocking?, blocks: Int?): RemoteViews {
+            val look = when (blocking) {
+                null -> inactive
+                is Blocking.Paused -> paused
+                is Blocking.OffHours -> offHours
+                is Blocking.Active -> active
             }
             return RemoteViews(context.packageName, R.layout.pause_widget).apply {
                 // As cores vão como recurso, para seguir o tema do aparelho sem o app atualizar.
@@ -119,13 +123,15 @@ class PauseWidget : AppWidgetProvider() {
                 setColor(R.id.widget_title, "setTextColor", look.content)
                 setOnClickPendingIntent(android.R.id.background, openHome(context))
 
-                val subtitle = subtitle(context, protected, pause, blocks)
+                val subtitle = subtitle(context, blocking, blocks)
                 setViewVisibility(R.id.widget_subtitle, if (subtitle != null) View.VISIBLE else View.GONE)
                 setTextViewText(R.id.widget_subtitle, subtitle)
                 setColor(R.id.widget_subtitle, "setTextColor", look.content)
 
-                // Reativar a proteção exige abrir o app, o que o toque no widget já faz.
-                setViewVisibility(R.id.widget_button, if (protected) View.VISIBLE else View.GONE)
+                // Reativar a proteção e mudar as rotinas exigem abrir o app, o que o toque no widget já faz.
+                val hasButton = blocking is Blocking.Active || blocking is Blocking.Paused
+                setViewVisibility(R.id.widget_button, if (hasButton) View.VISIBLE else View.GONE)
+                val pause = (blocking as? Blocking.Paused)?.pause
                 setTextViewText(
                     R.id.widget_button,
                     context.getString(

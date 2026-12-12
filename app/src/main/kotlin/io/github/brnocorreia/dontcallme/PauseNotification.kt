@@ -16,7 +16,19 @@ object PauseNotification {
     // De 1 a 3 são do aviso de proteção inativa e dos bloqueios.
     private const val NOTIFICATION_ID = 4
 
-    fun show(context: Context, pause: Pause) {
+    /** Pede a PauseReceiver, que pode esperar a leitura das rotinas mesmo se quem chama for encerrado. */
+    fun update(context: Context) {
+        context.sendBroadcast(
+            PauseReceiver.broadcast(context, PauseReceiver.ACTION_SHOW_PAUSE)
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+        )
+    }
+
+    /** Só para PauseReceiver. Os demais chamam [update]. */
+    suspend fun show(context: Context) {
+        // A pausa pode ter sido encerrada durante a espera.
+        val paused = currentBlocking(context) as? Blocking.Paused ?: return
+        val pause = paused.pause
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(
@@ -28,7 +40,7 @@ object PauseNotification {
                 setShowBadge(false)
             },
         )
-        val endsAt = formatPauseEnd(context, pause)
+        val endsAt = formatResume(context, paused)
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_mascot_awake)
             .setColor(context.getColor(R.color.hero_awake_container))
@@ -43,9 +55,9 @@ object PauseNotification {
                     PauseReceiver.intent(context, PauseReceiver.ACTION_END),
                 ).build(),
             )
-        if (pause.end != null) {
+        if (pause.end != null && paused.resumesAt != null) {
             builder
-                .setWhen(pause.end.toEpochMilli())
+                .setWhen(paused.resumesAt.toEpochMilli())
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)

@@ -20,7 +20,7 @@ class PauseTileService : TileService() {
 
     override fun onStartListening() {
         updates?.cancel()
-        updates = scope.launch { preferences.activePause.collect(::show) }
+        updates = scope.launch { observeBlocking(this@PauseTileService).collect(::show) }
     }
 
     override fun onStopListening() {
@@ -40,14 +40,14 @@ class PauseTileService : TileService() {
         super.onDestroy()
     }
 
-    private fun pausedUntil(pause: Pause): String =
-        if (pause.end == null) {
+    private fun pausedUntil(paused: Blocking.Paused): String =
+        if (paused.resumesAt == null) {
             getString(R.string.tile_paused_endless)
         } else {
-            getString(R.string.tile_paused, formatShortMoment(this, pause.end))
+            getString(R.string.tile_paused, formatShortMoment(this, paused.resumesAt))
         }
 
-    private fun show(pause: Pause?) {
+    private fun show(blocking: Blocking) {
         val tile = qsTile ?: return
         // O nome do manifesto segue o idioma do aparelho; este, o escolhido para o app.
         tile.label = getString(R.string.tile_label)
@@ -57,9 +57,14 @@ class PauseTileService : TileService() {
                 tile.state = Tile.STATE_UNAVAILABLE
                 tile.subtitle = getString(R.string.protection_inactive)
             }
-            pause != null -> {
+            blocking is Blocking.Paused -> {
                 tile.state = Tile.STATE_INACTIVE
-                tile.subtitle = pausedUntil(pause)
+                tile.subtitle = pausedUntil(blocking)
+            }
+            // Não há o que pausar nem encerrar.
+            blocking is Blocking.OffHours -> {
+                tile.state = Tile.STATE_UNAVAILABLE
+                tile.subtitle = getString(R.string.off_hours)
             }
             else -> {
                 tile.state = Tile.STATE_ACTIVE

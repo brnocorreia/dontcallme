@@ -13,8 +13,8 @@ fun formatTime(context: Context, instant: Instant): String =
     DateFormat.getTimeFormat(context).format(Date.from(instant))
 
 /** Frase com a hora em que o bloqueio volta, ou a de que só o usuário o reativa. */
-fun formatPauseEnd(context: Context, pause: Pause): String =
-    if (pause.end == null) context.getString(R.string.pause_endless) else formatResume(context, pause.end)
+fun formatResume(context: Context, off: Blocking.Off): String =
+    off.resumesAt?.let { formatResume(context, it) } ?: context.getString(R.string.pause_endless)
 
 /**
  * O dia só aparece se não for hoje, e nunca como "amanhã": o widget e a notificação continuam na
@@ -54,6 +54,18 @@ private fun dayFlags(day: LocalDate): Int =
     } else {
         DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE
     }
+
+/** Início e fim, sem o dia. */
+fun formatRange(context: Context, range: TimeRange): String =
+    if (range == TimeRange.AllDay) {
+        context.getString(R.string.routine_all_day)
+    } else {
+        "${formatMinutes(context, range.start)}–${formatMinutes(context, range.end)}"
+    }
+
+/** Hora a partir dos minutos desde a meia-noite. */
+fun formatMinutes(context: Context, minutes: Int): String =
+    formatTime(context, LocalDate.now().atTime(minutes.toLocalTime()).atZone(ZoneId.systemDefault()).toInstant())
 
 /** Dia da semana e data no idioma do aparelho. O ano só aparece quando não é o atual. */
 fun formatDate(context: Context, date: LocalDate): String =

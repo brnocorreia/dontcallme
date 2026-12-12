@@ -8,29 +8,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.brnocorreia.dontcallme.Pause
+import io.github.brnocorreia.dontcallme.Blocking
 import io.github.brnocorreia.dontcallme.ProtectionAlert
-import io.github.brnocorreia.dontcallme.data.Preferences
+import io.github.brnocorreia.dontcallme.data.AppDatabase
+import io.github.brnocorreia.dontcallme.data.Routine
 import io.github.brnocorreia.dontcallme.isProtectionActive
-import java.time.Instant
+import io.github.brnocorreia.dontcallme.observeBlocking
 
 /** Estado da proteção, com o humor que o mascote mostra no Início e na barra. */
-data class ProtectionState(val active: Boolean, val pause: Pause?) {
+data class ProtectionState(val active: Boolean, val blocking: Blocking, val routines: List<Routine>) {
     val mood: Mood = when {
         !active -> Mood.Alarmed
-        pause != null -> Mood.Awake
+        blocking is Blocking.Off -> Mood.Awake
         else -> Mood.Asleep
     }
 }
 
+/** Nulo até o banco ser lido, para o app não abrir mostrando um estado errado. */
 @Composable
-fun rememberProtectionState(preferences: Preferences): ProtectionState {
+fun rememberProtectionState(): ProtectionState? {
     val context = LocalContext.current
     var active by remember { mutableStateOf(isProtectionActive(context)) }
-    val pause by remember(preferences) { preferences.activePause }
-        .collectAsStateWithLifecycle(
-            preferences.pause?.takeIf { it.isActive(Instant.now()) },
-        )
+    val blocking by remember(context) { observeBlocking(context) }.collectAsStateWithLifecycle(null)
+    val routines by remember(context) { AppDatabase.get(context).routineDao().observeAll() }
+        .collectAsStateWithLifecycle(null)
 
     // O filtro pode ser trocado fora do app, então o estado é relido a cada volta.
     LifecycleResumeEffect(context) {
@@ -38,5 +39,5 @@ fun rememberProtectionState(preferences: Preferences): ProtectionState {
         if (active) ProtectionAlert.cancel(context)
         onPauseOrDispose {}
     }
-    return ProtectionState(active, pause)
+    return ProtectionState(active, blocking ?: return null, routines ?: return null)
 }

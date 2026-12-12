@@ -27,18 +27,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
 import io.github.brnocorreia.dontcallme.R
-import io.github.brnocorreia.dontcallme.data.Preferences
+
+private const val ROUTINES = "Routines"
 
 /** [start] só vale ao abrir: ao recriar a tela, fica a aba em que o usuário estava. */
 @Composable
 fun DontCallMeApp(start: Screen) {
     var current by rememberSaveable { mutableStateOf(start) }
+    // Aberta por cima da aba atual, para voltar a ela.
+    var routinesOpen by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val undoLabel = stringResource(R.string.undo)
@@ -48,16 +50,22 @@ fun DontCallMeApp(start: Screen) {
     // Mantém a rolagem de cada tela ao trocar de aba.
     val screenStates = rememberSaveableStateHolder()
 
-    val context = LocalContext.current
-    val preferences = remember(context) { Preferences(context) }
-    val protection = rememberProtectionState(preferences)
+    val protection = rememberProtectionState() ?: return
+
+    fun openRoutines() {
+        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        // Sempre abre no começo da lista.
+        screenStates.removeState(ROUTINES)
+        routinesOpen = true
+    }
 
     // O topo do Início tem cor própria, que muda com o estado da proteção.
     val homeIsLight = heroColors(protection.mood).container.luminance() > 0.3f
-    StatusBarIcons(dark = if (current == Screen.Home) homeIsLight else !isSystemInDarkTheme())
+    StatusBarIcons(dark = if (current == Screen.Home && !routinesOpen) homeIsLight else !isSystemInDarkTheme())
 
     // Voltar leva ao Início; no Início, sai do app.
     BackHandler(enabled = current != Screen.Home) { current = Screen.Home }
+    BackHandler(enabled = routinesOpen) { routinesOpen = false }
 
     Scaffold(
         bottomBar = {
@@ -65,8 +73,9 @@ fun DontCallMeApp(start: Screen) {
                 current = current,
                 mood = protection.mood,
                 onSelect = { screen ->
-                    if (screen != current) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    if (screen != current || routinesOpen) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                     current = screen
+                    routinesOpen = false
                 },
             )
         },
@@ -76,22 +85,27 @@ fun DontCallMeApp(start: Screen) {
         val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
         AnimatedContent(
-            targetState = current,
+            targetState = current to routinesOpen,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
             transitionSpec = {
-                val direction = if (targetState > initialState) 1 else -1
+                val (from, wasOpen) = initialState
+                val (to, isOpen) = targetState
+                val direction = if (if (from == to) isOpen && !wasOpen else to > from) 1 else -1
                 (fadeIn(fade) + slideInHorizontally(slide) { direction * it / 8 }) togetherWith
                     (fadeOut(fade) + slideOutHorizontally(slide) { -direction * it / 8 })
             },
             label = "tela",
-        ) { screen ->
-            screenStates.SaveableStateProvider(screen.name) {
+        ) { (screen, routines) ->
+            screenStates.SaveableStateProvider(if (routines) ROUTINES else screen.name) {
+                if (routines) {
+                    RoutinesScreen(protection.routines, undo, onBack = { routinesOpen = false })
+                    return@SaveableStateProvider
+                }
                 when (screen) {
                     Screen.Home -> HomeScreen(
                         protection = protection,
-                        preferences = preferences,
                         history = history,
                         undo = undo,
                         onOpenHistory = {
@@ -100,10 +114,11 @@ fun DontCallMeApp(start: Screen) {
                             screenStates.removeState(Screen.History.name)
                             current = Screen.History
                         },
+                        onOpenRoutines = ::openRoutines,
                     )
                     Screen.History -> HistoryScreen(history, undo)
                     Screen.Allowed -> AllowedScreen(undo)
-                    Screen.Settings -> SettingsScreen(undo)
+                    Screen.Settings -> SettingsScreen(protection.routines, undo, onOpenRoutines = ::openRoutines)
                 }
             }
         }

@@ -55,10 +55,16 @@ import io.github.brnocorreia.dontcallme.ThemeMode
 import io.github.brnocorreia.dontcallme.appLanguage
 import io.github.brnocorreia.dontcallme.applyTheme
 import io.github.brnocorreia.dontcallme.data.Preferences
+import io.github.brnocorreia.dontcallme.data.Routine
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    routines: List<Routine>,
+    undo: UndoSnackbar,
+    onOpenRoutines: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val preferences = remember(context) { Preferences(context) }
@@ -110,6 +116,7 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 save(checked)
             }
 
+            RoutinesItem(routines, onOpenRoutines, Modifier.padding(top = 8.dp, bottom = 24.dp))
             ChoiceSetting(
                 title = stringResource(R.string.return_title),
                 description = stringResource(R.string.return_description),

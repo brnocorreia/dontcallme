@@ -29,10 +29,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.brnocorreia.dontcallme.Pause
+import io.github.brnocorreia.dontcallme.Blocking
 import io.github.brnocorreia.dontcallme.PauseOption
 import io.github.brnocorreia.dontcallme.R
-import io.github.brnocorreia.dontcallme.formatPauseEnd
+import io.github.brnocorreia.dontcallme.formatResume
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -125,26 +125,32 @@ private fun PauseButton(
 }
 
 @Composable
-fun PauseCountdown(pause: Pause, colors: HeroColors, onEndPause: () -> Unit) {
-    if (pause.end != null) {
+fun ResumeCountdown(off: Blocking.Off, colors: HeroColors, onEndPause: () -> Unit, onOpenRoutines: () -> Unit) {
+    off.resumesAt?.let {
         Text(
-            text = remainingTime(pause.end),
+            text = remainingTime(it),
             style = MaterialTheme.typography.displayMedium,
             color = colors.content,
         )
     }
     Text(
-        text = formatPauseEnd(LocalContext.current, pause),
+        text = formatResume(LocalContext.current, off),
         style = MaterialTheme.typography.titleMedium,
         color = colors.content,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 16.dp),
     )
     HeroButton(
-        text = stringResource(if (pause.end == null) R.string.pause_resume else R.string.pause_end),
+        text = stringResource(
+            when {
+                off is Blocking.OffHours -> R.string.routines_open
+                off.resumesAt == null -> R.string.pause_resume
+                else -> R.string.pause_end
+            },
+        ),
         content = colors.content,
         container = colors.container,
-        onClick = onEndPause,
+        onClick = if (off is Blocking.OffHours) onOpenRoutines else onEndPause,
     )
 }
 

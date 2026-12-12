@@ -52,7 +52,7 @@ class CallFilterService : CallScreeningService() {
         decideCall(
             number = number,
             allowed = database.allowedDao().patterns().map(AllowedPattern::fromStored),
-            pause = preferences.pause,
+            blocking = currentBlocking(this),
             outgoing = database.outgoingCallDao().all(),
             returnWindow = preferences.returnWindow,
             now = Instant.now(),

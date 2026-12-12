@@ -14,6 +14,8 @@
     <string name="protection_paused">Bloqueo en pausa</string>
     <string name="protection_paused_description">Suenan todas las llamadas, incluso las de desconocidos y números ocultos.</string>
     <string name="protection_paused_emergency">Llamaste a un número de emergencia. Suenan todas las llamadas, porque pueden devolverte la llamada desde otro número.</string>
+    <string name="off_hours">Fuera de horario</string>
+    <string name="off_hours_description">Ninguna rutina bloquea ahora. Suenan todas las llamadas, incluso las de desconocidos y números ocultos.</string>
 
     <string name="hero_expand">Mostrar opciones</string>
 
@@ -83,6 +85,30 @@
     <string name="tile_paused">En pausa hasta: %1$s</string>
     <string name="tile_paused_endless">En pausa</string>
 
+    <string name="routines_title">Rutinas</string>
+    <string name="routines_open">Ver rutinas</string>
+    <string name="routines_item">Rutinas de protección</string>
+    <string name="routines_always">Bloqueo todo el tiempo</string>
+    <string name="routines_subtitle">Fuera de estos horarios, suenan todas las llamadas.</string>
+    <string name="routines_empty_description">Crea una rutina para bloquear solo en ciertos días y horarios. Fuera de ella, suenan todas las llamadas.</string>
+    <string name="routine_add">Nueva rutina</string>
+    <string name="routine_edit">Editar rutina</string>
+    <string name="routine_name">Nombre (opcional)</string>
+    <string name="routine_name_example">Ej.: trabajo, noche</string>
+    <string name="routine_days">Días</string>
+    <string name="routine_days_empty">Elige al menos un día.</string>
+    <string name="routine_every_day">Todos los días</string>
+    <string name="routine_weekdays">Lunes a viernes</string>
+    <string name="routine_weekends">Fines de semana</string>
+    <string name="routine_hours">Horarios</string>
+    <string name="routine_all_day">Todo el día</string>
+    <string name="routine_start">Inicio</string>
+    <string name="routine_end">Fin</string>
+    <string name="routine_next_day">Termina al día siguiente</string>
+    <string name="routine_add_range">Añadir horario</string>
+    <string name="routine_remove_range">Quitar %1$s</string>
+    <string name="routine_removed_message">Rutina eliminada</string>
+
     <string name="allowed_title">Permitidos</string>
     <string name="allowed_subtitle">Siempre suenan, aunque no sean contactos</string>
     <string name="allowed_empty">Ningún número permitido</string>
@@ -110,6 +136,9 @@
     <string name="remove">Quitar</string>
     <string name="undo">Deshacer</string>
     <string name="loading">Cargando</string>
+    <string name="back">Volver</string>
+    <string name="ok">Aceptar</string>
+    <string name="cancel">Cancelar</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="return_title">Llamadas devueltas</string>
