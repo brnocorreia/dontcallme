@@ -129,7 +129,7 @@ private val AppTypography = Typography().run {
     )
 }
 
-/** Segue o tema claro ou escuro do sistema, com as cores do app. */
+/** Claro ou escuro, com as cores do app. A escolha feita em Configurações já chega como a do sistema. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DontCallMeTheme(content: @Composable () -> Unit) {

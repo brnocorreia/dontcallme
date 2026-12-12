@@ -42,6 +42,8 @@ class PauseTileService : TileService() {
 
     private fun show(pausedUntil: Instant?) {
         val tile = qsTile ?: return
+        // O nome do manifesto segue o idioma do aparelho; este, o escolhido para o app.
+        tile.label = getString(R.string.tile_label)
         when {
             // Sem proteção não há o que pausar, e mostrar "Ativo" seria falso.
             !isProtectionActive(this) -> {

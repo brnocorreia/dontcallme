@@ -33,6 +33,11 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Lista os idiomas de res/values-* nas configurações do Android, para trocar só o do app.
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 // Versionado para escrever as migrações: a lista não pode se perder em uma atualização.
