@@ -156,6 +156,7 @@ fun StatusHero(
     onActivate: () -> Unit,
     onOpenDefaultApps: () -> Unit,
     onPause: (PauseOption) -> Unit,
+    onCustomPause: () -> Unit,
     onEndPause: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -203,8 +204,8 @@ fun StatusHero(
                     HeroLayer(layer, state, geometry, shownPause, Modifier.layoutId(layer)) {
                         val colors = heroColors(layer)
                         when (layer) {
-                            Mood.Asleep -> PauseOptions(colors.content, onPause)
-                            Mood.Awake -> PauseCountdown(shownPause.end, colors, onEndPause)
+                            Mood.Asleep -> PauseOptions(colors.content, onPause, onCustomPause)
+                            Mood.Awake -> PauseCountdown(shownPause, colors, onEndPause)
                             Mood.Alarmed -> Activation(showDefaultApps, colors, onActivate, onOpenDefaultApps)
                         }
                     }
@@ -296,7 +297,7 @@ private fun HeroLayer(
             }
             // Só com o topo minimizado.
             Text(
-                text = if (mood == Mood.Awake) remainingTime(pause.end) else "",
+                text = if (mood == Mood.Awake && pause.end != null) remainingTime(pause.end) else "",
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.content,
                 maxLines = 1,

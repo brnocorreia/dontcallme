@@ -27,14 +27,18 @@ class Preferences(context: Context) {
     /** A última pausa, que pode já ter terminado. Nada é agendado para religar o bloqueio. */
     val pause: Pause?
         get() = stored.getLong(PAUSED_UNTIL, 0).takeIf { it > 0 }?.let { end ->
-            Pause(Instant.ofEpochMilli(end), stored.getBoolean(EMERGENCY_PAUSE, false))
+            Pause(Instant.ofEpochMilli(end).takeIf { end != ENDLESS }, stored.getBoolean(EMERGENCY_PAUSE, false))
         }
 
     /** A pausa em vigor, ou nulo. Emite de novo quando ela termina sozinha. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val activePause: Flow<Pause?> = observe(PAUSED_UNTIL) { pause }
         .transformLatest { pause ->
-            while (pause != null && pause.isActive(Instant.now())) {
+            if (pause != null && pause.end == null) {
+                emit(pause)
+                return@transformLatest
+            }
+            while (pause?.end != null && pause.isActive(Instant.now())) {
                 emit(pause)
                 // O mínimo evita repetir o laço na fração de milissegundo final.
                 delay(Duration.between(Instant.now(), pause.end).toMillis().coerceAtLeast(1))
@@ -47,7 +51,7 @@ class Preferences(context: Context) {
     fun startPause(new: Pause) {
         val later = laterPause(pause, new)
         stored.edit {
-            putLong(PAUSED_UNTIL, later.end.toEpochMilli())
+            putLong(PAUSED_UNTIL, later.end?.toEpochMilli() ?: ENDLESS)
             putBoolean(EMERGENCY_PAUSE, later.emergency)
         }
     }
@@ -102,6 +106,9 @@ class Preferences(context: Context) {
 
     private companion object {
         const val PAUSED_UNTIL = "paused_until"
+
+        /** Valor de [PAUSED_UNTIL] em uma pausa sem fim. */
+        const val ENDLESS = Long.MAX_VALUE
         const val EMERGENCY_PAUSE = "emergency_pause"
         const val RETURN_DAYS = "return_days"
         const val NOTIFY_BLOCKS = "notify_blocks"

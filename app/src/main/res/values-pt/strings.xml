@@ -22,11 +22,26 @@
     <string name="pause_one_hour">1 h</string>
     <string name="pause_four_hours">4 h</string>
     <string name="pause_end_of_day">Até o fim do dia</string>
+    <string name="pause_custom">Outro tempo</string>
+    <string name="pause_until_resumed">Até eu reativar</string>
     <string name="pause_ends_at">O bloqueio volta às %1$s</string>
+    <!-- Dia da semana e hora. -->
+    <string name="pause_ends_on_day">O bloqueio volta %1$s às %2$s</string>
+    <string name="pause_endless">Até você reativar</string>
     <string name="pause_remaining_minutes">%1$d min</string>
     <string name="pause_remaining_hours">%1$d h %2$02d min</string>
+    <string name="pause_remaining_days">%1$d d %2$d h</string>
     <string name="pause_end">Encerrar pausa</string>
+    <string name="pause_resume">Reativar bloqueio</string>
+    <string name="pause_resume_short">Reativar</string>
     <string name="pause_for_one_hour">Pausar 1 h</string>
+    <string name="pause_custom_title">Pausar por quanto tempo?</string>
+    <string name="pause_days">Dias</string>
+    <string name="pause_hours">Horas</string>
+    <string name="pause_minutes">Minutos</string>
+    <string name="pause_increase">Aumentar %1$s</string>
+    <string name="pause_decrease">Diminuir %1$s</string>
+    <string name="pause_confirm">Pausar</string>
 
     <string name="history_tab">Histórico</string>
     <string name="history_title">Ligações bloqueadas</string>
@@ -67,6 +82,7 @@
     <string name="tile_label">Bloqueio</string>
     <string name="tile_active">Ativo</string>
     <string name="tile_paused">Pausado até %1$s</string>
+    <string name="tile_paused_endless">Pausado</string>
 
     <string name="allowed_title">Liberados</string>
     <string name="allowed_subtitle">Sempre tocam, mesmo fora dos contatos</string>

@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 class PauseReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_START -> PauseControl.start(context, Pause(PauseOption.OneHour.endFrom(ZonedDateTime.now())))
+            ACTION_START -> PauseControl.start(context, PauseOption.OneHour.startingAt(ZonedDateTime.now()))
             ACTION_END -> PauseControl.end(context)
             ACTION_UPDATE_WIDGET -> renderWidget(context)
             Intent.ACTION_BOOT_COMPLETED -> PauseControl.refresh(context)

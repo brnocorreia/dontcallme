@@ -28,27 +28,32 @@ object PauseNotification {
                 setShowBadge(false)
             },
         )
-        val endsAt = context.getString(R.string.pause_ends_at, formatTime(context, pause.end))
+        val endsAt = formatPauseEnd(context, pause)
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_mascot_awake)
             .setColor(context.getColor(R.color.hero_awake_container))
             .setContentTitle(context.getString(R.string.protection_paused))
             .setContentText(endsAt)
-            .setWhen(pause.end.toEpochMilli())
-            .setShowWhen(true)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
             .setOngoing(true)
-            // O Android a remove no fim da pausa, sem o app precisar agendar nada.
-            .setTimeoutAfter(Duration.between(Instant.now(), pause.end).toMillis().coerceAtLeast(1))
             .setContentIntent(openHome(context))
             .addAction(
                 Notification.Action.Builder(
                     null,
-                    context.getString(R.string.pause_end),
+                    context.getString(if (pause.end == null) R.string.pause_resume else R.string.pause_end),
                     PauseReceiver.intent(context, PauseReceiver.ACTION_END),
                 ).build(),
             )
+        if (pause.end != null) {
+            builder
+                .setWhen(pause.end.toEpochMilli())
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                // O Android a remove no fim da pausa, sem o app precisar agendar nada.
+                .setTimeoutAfter(Duration.between(Instant.now(), pause.end).toMillis().coerceAtLeast(1))
+        } else {
+            builder.setShowWhen(false)
+        }
         // Esta pausa começa sozinha, então a notificação explica o motivo.
         if (pause.emergency) {
             val reason = context.getString(R.string.protection_paused_emergency)

@@ -31,7 +31,7 @@ class PauseTileService : TileService() {
         if (preferences.pause?.isActive(Instant.now()) == true) {
             PauseControl.end(this)
         } else {
-            PauseControl.start(this, Pause(PauseOption.OneHour.endFrom(ZonedDateTime.now())))
+            PauseControl.start(this, PauseOption.OneHour.startingAt(ZonedDateTime.now()))
         }
     }
 
@@ -39,6 +39,13 @@ class PauseTileService : TileService() {
         scope.cancel()
         super.onDestroy()
     }
+
+    private fun pausedUntil(pause: Pause): String =
+        if (pause.end == null) {
+            getString(R.string.tile_paused_endless)
+        } else {
+            getString(R.string.tile_paused, formatShortMoment(this, pause.end))
+        }
 
     private fun show(pause: Pause?) {
         val tile = qsTile ?: return
@@ -52,7 +59,7 @@ class PauseTileService : TileService() {
             }
             pause != null -> {
                 tile.state = Tile.STATE_INACTIVE
-                tile.subtitle = getString(R.string.tile_paused, formatTime(this, pause.end))
+                tile.subtitle = pausedUntil(pause)
             }
             else -> {
                 tile.state = Tile.STATE_ACTIVE
