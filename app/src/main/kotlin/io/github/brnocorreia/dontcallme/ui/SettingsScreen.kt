@@ -25,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -38,9 +40,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.brnocorreia.dontcallme.AppLanguage
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.ReturnWindow
+import io.github.brnocorreia.dontcallme.ThemeMode
+import io.github.brnocorreia.dontcallme.appLanguage
+import io.github.brnocorreia.dontcallme.applyTheme
 import io.github.brnocorreia.dontcallme.data.Preferences
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -51,6 +58,14 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
     val preferences = remember(context) { Preferences(context) }
     val returnWindow by remember(preferences) { preferences.observeReturnWindow() }
         .collectAsStateWithLifecycle(preferences.returnWindow)
+    val theme by remember(preferences) { preferences.observeTheme() }
+        .collectAsStateWithLifecycle(preferences.theme)
+    var language by remember(context) { mutableStateOf(context.appLanguage) }
+    // O idioma também pode ser trocado nas configurações do Android.
+    LifecycleResumeEffect(context) {
+        language = context.appLanguage
+        onPauseOrDispose {}
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
@@ -70,12 +85,45 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
         ) {
-            ReturnWindowSetting(
+            fun <T> select(option: T, selected: T, save: (T) -> Unit) {
+                if (option == selected) return
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                save(option)
+            }
+
+            ChoiceSetting(
+                title = stringResource(R.string.return_title),
+                description = stringResource(R.string.return_description),
+                options = ReturnWindow.entries,
                 selected = returnWindow,
-                onSelect = {
-                    if (it != returnWindow) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    preferences.returnWindow = it
+                label = { it.label },
+                onSelect = { option -> select(option, returnWindow) { preferences.returnWindow = it } },
+            )
+            ChoiceSetting(
+                title = stringResource(R.string.theme_title),
+                options = ThemeMode.entries,
+                selected = theme,
+                label = { it.label },
+                onSelect = { option ->
+                    select(option, theme) {
+                        preferences.theme = it
+                        applyTheme(context, it)
+                    }
                 },
+                modifier = Modifier.padding(top = 24.dp),
+            )
+            ChoiceSetting(
+                title = stringResource(R.string.language_title),
+                options = AppLanguage.entries,
+                selected = language,
+                label = { it.label },
+                onSelect = { option ->
+                    select(option, language) {
+                        language = it
+                        context.appLanguage = it
+                    }
+                },
+                modifier = Modifier.padding(top = 24.dp),
             )
             PrivacyCard(Modifier.padding(start = 16.dp, end = 16.dp, top = 32.dp))
         }
@@ -84,37 +132,47 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ReturnWindowSetting(selected: ReturnWindow, onSelect: (ReturnWindow) -> Unit) {
+private fun <T> ChoiceSetting(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: (T) -> Int,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+) {
     Column(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text = stringResource(R.string.return_title),
+            text = title,
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() },
         )
-        Text(
-            text = stringResource(R.string.return_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (description != null) {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     Column(Modifier.selectableGroup()) {
-        ReturnWindow.entries.forEachIndexed { index, window ->
-            val shapes = ListItemDefaults.segmentedShapes(index, ReturnWindow.entries.size)
+        options.forEachIndexed { index, option ->
+            val shapes = ListItemDefaults.segmentedShapes(index, options.size)
             SegmentedListItem(
-                selected = window == selected,
-                onClick = { onSelect(window) },
+                selected = option == selected,
+                onClick = { onSelect(option) },
                 // O selecionado se destaca só pela cor; cantos próprios quebrariam o grupo.
                 shapes = shapes.copy(selectedShape = shapes.shape),
                 colors = listItemColors(),
-                leadingContent = { RadioButton(selected = window == selected, onClick = null) },
+                leadingContent = { RadioButton(selected = option == selected, onClick = null) },
                 modifier = Modifier
-                    .listItemSpacing(index, ReturnWindow.entries.size)
+                    .listItemSpacing(index, options.size)
                     .semantics { role = Role.RadioButton },
             ) {
-                Text(stringResource(window.label), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(label(option)), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -159,4 +217,21 @@ private val ReturnWindow.label: Int
         ReturnWindow.SevenDays -> R.string.return_seven_days
         ReturnWindow.ThirtyDays -> R.string.return_thirty_days
         ReturnWindow.Off -> R.string.return_off
+    }
+
+@get:StringRes
+private val ThemeMode.label: Int
+    get() = when (this) {
+        ThemeMode.System -> R.string.same_as_device
+        ThemeMode.Light -> R.string.theme_light
+        ThemeMode.Dark -> R.string.theme_dark
+    }
+
+@get:StringRes
+private val AppLanguage.label: Int
+    get() = when (this) {
+        AppLanguage.System -> R.string.same_as_device
+        AppLanguage.Portuguese -> R.string.language_portuguese
+        AppLanguage.English -> R.string.language_english
+        AppLanguage.Spanish -> R.string.language_spanish
     }

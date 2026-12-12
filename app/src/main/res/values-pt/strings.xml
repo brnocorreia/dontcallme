@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Início</string>
+    <string name="protection_active">Proteção ativa</string>
+    <string name="protection_active_description">Só tocam ligações dos seus contatos, dos números liberados e retornos de ligações suas.</string>
+    <string name="protection_inactive">Proteção inativa</string>
+    <string name="protection_inactive_description">Para bloquear desconhecidos, o Don\'t Call Me precisa ser o app padrão de identificação de chamadas e spam.</string>
+    <string name="protection_activate">Ativar proteção</string>
+    <string name="protection_open_default_apps">Abrir apps padrão</string>
+
+    <string name="alert_channel">Proteção inativa</string>
+    <string name="alert_description">Desconhecidos voltaram a tocar. Toque para reativar o bloqueio.</string>
+    <string name="protection_paused">Bloqueio pausado</string>
+    <string name="protection_paused_description">Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
+
+    <string name="hero_expand">Mostrar opções</string>
+
+    <string name="pause_title">Pausar o bloqueio</string>
+    <string name="pause_thirty_minutes">30 min</string>
+    <string name="pause_one_hour">1 h</string>
+    <string name="pause_four_hours">4 h</string>
+    <string name="pause_end_of_day">Até o fim do dia</string>
+    <string name="pause_ends_at">O bloqueio volta às %1$s</string>
+    <string name="pause_remaining_minutes">%1$d min</string>
+    <string name="pause_remaining_hours">%1$d h %2$02d min</string>
+    <string name="pause_end">Encerrar pausa</string>
+
+    <string name="history_tab">Histórico</string>
+    <string name="history_title">Ligações bloqueadas</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d nos últimos 90 dias</item>
+        <item quantity="many">%1$d nos últimos 90 dias</item>
+        <item quantity="other">%1$d nos últimos 90 dias</item>
+    </plurals>
+    <string name="history_today">Hoje</string>
+    <string name="history_yesterday">Ontem</string>
+    <string name="history_empty">Só silêncio por aqui</string>
+    <string name="history_empty_description">Nenhuma ligação bloqueada nos últimos 90 dias. As próximas aparecem aqui.</string>
+    <string name="history_open">Ver histórico completo</string>
+    <string name="history_day_and_time">%1$s, %2$s</string>
+    <string name="history_hidden_number">Número oculto</string>
+    <string name="history_allow">Liberar</string>
+    <string name="history_allow_number">Liberar %1$s</string>
+    <string name="history_allowed">Liberado</string>
+    <string name="history_allowed_message">%1$s vai tocar a partir de agora</string>
+
+    <string name="tile_label">Bloqueio</string>
+    <string name="tile_active">Ativo</string>
+    <string name="tile_paused">Pausado até %1$s</string>
+
+    <string name="allowed_title">Liberados</string>
+    <string name="allowed_subtitle">Sempre tocam, mesmo fora dos contatos</string>
+    <string name="allowed_empty">Nenhum número liberado</string>
+    <string name="allowed_empty_description">Escola, entregador, médico: libere quem precisa falar com você sem salvar nos contatos.</string>
+    <string name="allowed_prefix">Começa com %1$s</string>
+    <string name="allowed_add">Adicionar liberado</string>
+    <string name="allowed_edit">Editar liberado</string>
+    <string name="allowed_remove">Remover %1$s</string>
+    <string name="allowed_removed_message">%1$s saiu da lista</string>
+    <string name="allowed_number">Número ou prefixo</string>
+    <string name="allowed_number_hint">Com DDD. Para liberar um prefixo, termine com *, como em 113003*</string>
+    <string name="allowed_preview_number">Vai tocar: %1$s</string>
+    <string name="allowed_preview_prefix">Vai tocar todo número que começa com %1$s</string>
+    <string name="allowed_nickname">Apelido (opcional)</string>
+    <string name="allowed_error_empty">Digite um número ou prefixo.</string>
+    <string name="allowed_error_characters">Use só números, + no início e * no fim.</string>
+    <string name="allowed_error_prefix_empty">Digite ao menos um número antes do *.</string>
+    <string name="allowed_error_area_code">Inclua o DDD antes do número.</string>
+    <string name="allowed_error_country_code">Para números de outros países, comece com + e o código do país.</string>
+    <string name="allowed_error_invalid">Número inválido. Confira os dígitos.</string>
+    <string name="allowed_error_duplicate">Este número ou prefixo já está na lista.</string>
+
+    <string name="save">Salvar</string>
+    <string name="remove">Remover</string>
+    <string name="undo">Desfazer</string>
+    <string name="loading">Carregando</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="return_title">Retorno de ligações</string>
+    <string name="return_description">Números para os quais você ligou podem retornar sem bloqueio durante este prazo.</string>
+    <string name="return_one_day">1 dia</string>
+    <string name="return_seven_days">7 dias</string>
+    <string name="return_thirty_days">30 dias</string>
+    <string name="return_off">Desligado</string>
+    <string name="same_as_device">Igual ao do aparelho</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="language_title">Idioma</string>
+    <string name="privacy_title">Tudo fica neste aparelho</string>
+    <string name="privacy_description">O app não acessa a internet nem os seus contatos.</string>
+    <string name="app_version">Versão %1$s</string>
+</resources>

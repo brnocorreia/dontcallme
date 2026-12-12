@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.brnocorreia.dontcallme.ReturnWindow
+import io.github.brnocorreia.dontcallme.ThemeMode
 import io.github.brnocorreia.dontcallme.isPaused
 import io.github.brnocorreia.dontcallme.laterPauseEnd
 import java.time.Duration
@@ -54,6 +55,13 @@ class Preferences(context: Context) {
 
     fun observeReturnWindow(): Flow<ReturnWindow> = observe(RETURN_DAYS) { returnWindow }
 
+    /** Cópia para mostrar a escolha: o Android aplica o tema, mas não informa qual foi escolhido. */
+    var theme: ThemeMode
+        get() = ThemeMode.fromNightMode(stored.getInt(NIGHT_MODE, ThemeMode.System.nightMode))
+        set(value) = stored.edit { putInt(NIGHT_MODE, value.nightMode) }
+
+    fun observeTheme(): Flow<ThemeMode> = observe(NIGHT_MODE) { theme }
+
     private fun <T> observe(key: String, read: () -> T): Flow<T> =
         callbackFlow {
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
@@ -67,5 +75,6 @@ class Preferences(context: Context) {
     private companion object {
         const val PAUSED_UNTIL = "paused_until"
         const val RETURN_DAYS = "return_days"
+        const val NIGHT_MODE = "night_mode"
     }
 }
