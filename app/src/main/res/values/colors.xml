@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FF1B4D3E</color>
+    <color name="ic_launcher_background">#FF123F30</color>
+    <!-- Igual à cor de fundo do tema, em ui/Theme.kt. -->
+    <color name="window_background">#FFF3F7F1</color>
 </resources>

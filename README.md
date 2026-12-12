@@ -116,4 +116,4 @@ O repositório é público. Não versione chave de assinatura, números de telef
 
 ## Licença
 
-[MIT](LICENSE)
+[MIT](LICENSE). A fonte [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), embutida no app, usa a [SIL Open Font License](docs/licenses/bricolage-grotesque-OFL.txt).

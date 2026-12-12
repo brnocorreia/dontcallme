@@ -36,3 +36,23 @@ private fun isSeparator(char: Char): Boolean =
         char.category == CharCategory.DASH_PUNCTUATION ||
         // Marcas invisíveis que vêm junto ao copiar um número de outro app.
         char.category == CharCategory.FORMAT
+
+private val areaAndNumber = Regex("""([1-9]{2})(9\d{4}|[2-9]\d{3})(\d{4})""")
+private val serviceNumber = Regex("""(0\d{3})(\d{3})(\d{3,4})""")
+private val nationwideNumber = Regex("""([34]00\d)(\d{4})""")
+private val areaPrefix = Regex("""([1-9]{2})([2-9]\d*)""")
+
+/** DDD de um número brasileiro completo e normalizado, ou nulo. */
+fun areaCode(number: String): String? = areaAndNumber.matchEntire(number)?.groupValues?.get(1)
+
+/** Pontuação para exibir um número ou prefixo já normalizado. Sem formato conhecido, não muda nada. */
+fun formatNumber(number: String): String {
+    if (number.endsWith('*')) {
+        val prefix = number.dropLast(1)
+        return areaPrefix.matchEntire(prefix)?.destructured?.let { (area, rest) -> "($area) $rest" } ?: prefix
+    }
+    areaAndNumber.matchEntire(number)?.destructured?.let { (area, start, end) -> return "($area) $start-$end" }
+    serviceNumber.matchEntire(number)?.destructured?.let { (code, start, end) -> return "$code $start $end" }
+    nationwideNumber.matchEntire(number)?.destructured?.let { (start, end) -> return "$start-$end" }
+    return number
+}
