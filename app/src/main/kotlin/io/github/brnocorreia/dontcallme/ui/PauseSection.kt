@@ -3,9 +3,12 @@ package io.github.brnocorreia.dontcallme.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -26,18 +29,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.PauseOption
 import io.github.brnocorreia.dontcallme.R
-import io.github.brnocorreia.dontcallme.formatTime
+import io.github.brnocorreia.dontcallme.formatPauseEnd
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
 
 private const val MINUTE = 60_000L
 
-/** Os quatro botões formam um bloco só: cantos redondos por fora e retos por dentro. */
+/** Os botões formam um bloco só: cantos redondos por fora e retos por dentro. */
 @Composable
-fun PauseOptions(content: Color, onPause: (PauseOption) -> Unit) {
+fun PauseOptions(content: Color, onPause: (PauseOption) -> Unit, onCustomPause: () -> Unit) {
     val outer = CornerSize(28.dp)
     val inner = CornerSize(8.dp)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -51,10 +55,10 @@ fun PauseOptions(content: Color, onPause: (PauseOption) -> Unit) {
                 .padding(bottom = 8.dp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            val firstRow = PauseOption.entries - PauseOption.EndOfDay
+            val firstRow = listOf(PauseOption.ThirtyMinutes, PauseOption.OneHour, PauseOption.FourHours)
             firstRow.forEachIndexed { index, option ->
                 PauseButton(
-                    option = option,
+                    text = stringResource(option.label),
                     shape = RoundedCornerShape(
                         topStart = if (index == 0) outer else inner,
                         topEnd = if (index == firstRow.lastIndex) outer else inner,
@@ -62,32 +66,52 @@ fun PauseOptions(content: Color, onPause: (PauseOption) -> Unit) {
                         bottomStart = inner,
                     ),
                     content = content,
-                    onPause = onPause,
+                    onClick = { onPause(option) },
                     modifier = Modifier.weight(1f),
                 )
             }
         }
         PauseButton(
-            option = PauseOption.EndOfDay,
-            shape = RoundedCornerShape(inner, inner, outer, outer),
+            text = stringResource(PauseOption.EndOfDay.label),
+            shape = RoundedCornerShape(inner),
             content = content,
-            onPause = onPause,
+            onClick = { onPause(PauseOption.EndOfDay) },
             modifier = Modifier.fillMaxWidth(),
         )
+        Row(
+            // Com letra grande, só um dos textos pode quebrar em duas linhas.
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            PauseButton(
+                text = stringResource(R.string.pause_custom),
+                shape = RoundedCornerShape(inner, inner, inner, outer),
+                content = content,
+                onClick = onCustomPause,
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+            PauseButton(
+                text = stringResource(PauseOption.UntilResumed.label),
+                shape = RoundedCornerShape(inner, inner, outer, inner),
+                content = content,
+                onClick = { onPause(PauseOption.UntilResumed) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PauseButton(
-    option: PauseOption,
+    text: String,
     shape: RoundedCornerShape,
     content: Color,
-    onPause: (PauseOption) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier,
 ) {
     Button(
-        onClick = { onPause(option) },
+        onClick = onClick,
         shapes = ButtonShapes(shape = shape, pressedShape = CircleShape),
         colors = ButtonDefaults.buttonColors(
             containerColor = content.copy(alpha = 0.13f),
@@ -96,25 +120,32 @@ private fun PauseButton(
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
         modifier = modifier.heightIn(min = 56.dp),
     ) {
-        Text(stringResource(option.label), style = MaterialTheme.typography.titleMedium)
+        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-fun PauseCountdown(pausedUntil: Instant, colors: HeroColors, onEndPause: () -> Unit) {
+fun PauseCountdown(pause: Pause, colors: HeroColors, onEndPause: () -> Unit) {
+    if (pause.end != null) {
+        Text(
+            text = remainingTime(pause.end),
+            style = MaterialTheme.typography.displayMedium,
+            color = colors.content,
+        )
+    }
     Text(
-        text = remainingTime(pausedUntil),
-        style = MaterialTheme.typography.displayMedium,
-        color = colors.content,
-    )
-    Text(
-        text = stringResource(R.string.pause_ends_at, formatTime(LocalContext.current, pausedUntil)),
+        text = formatPauseEnd(LocalContext.current, pause),
         style = MaterialTheme.typography.titleMedium,
         color = colors.content,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(bottom = 16.dp),
     )
-    HeroButton(stringResource(R.string.pause_end), colors.content, colors.container, onEndPause)
+    HeroButton(
+        text = stringResource(if (pause.end == null) R.string.pause_resume else R.string.pause_end),
+        content = colors.content,
+        container = colors.container,
+        onClick = onEndPause,
+    )
 }
 
 /** Tempo até [end], arredondado para cima e atualizado a cada minuto. */
@@ -129,10 +160,10 @@ fun remainingTime(end: Instant): String {
             delay(if (untilNextMinute == 0L) MINUTE else untilNextMinute)
         }
     }
-    return if (minutes < 60) {
-        stringResource(R.string.pause_remaining_minutes, minutes)
-    } else {
-        stringResource(R.string.pause_remaining_hours, minutes / 60, minutes % 60)
+    return when {
+        minutes < 60 -> stringResource(R.string.pause_remaining_minutes, minutes)
+        minutes < 24 * 60 -> stringResource(R.string.pause_remaining_hours, minutes / 60, minutes % 60)
+        else -> stringResource(R.string.pause_remaining_days, minutes / (24 * 60), minutes / 60 % 24)
     }
 }
 
@@ -145,4 +176,5 @@ private val PauseOption.label: Int
         PauseOption.OneHour -> R.string.pause_one_hour
         PauseOption.FourHours -> R.string.pause_four_hours
         PauseOption.EndOfDay -> R.string.pause_end_of_day
+        PauseOption.UntilResumed -> R.string.pause_until_resumed
     }

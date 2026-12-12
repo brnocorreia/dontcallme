@@ -28,6 +28,15 @@ object PauseControl {
         PauseWidget.update(context)
     }
 
+    /**
+     * Uma pausa sem fim é fácil de esquecer, então a verificação diária repõe a notificação dela,
+     * mesmo que o usuário a tenha dispensado.
+     */
+    fun remindEndlessPause(context: Context) {
+        val pause = Preferences(context).pause
+        if (pause != null && pause.end == null) refresh(context)
+    }
+
     /** Não repõe a notificação, que o usuário pode ter dispensado. */
     fun checkProtection(context: Context) {
         if (!isProtectionActive(context)) PauseNotification.cancel(context)

@@ -74,6 +74,7 @@ fun HomeScreen(
     val roleManager = remember(context) { context.getSystemService(RoleManager::class.java) }
     val database = remember(context) { AppDatabase.get(context) }
     var requestDenied by rememberSaveable { mutableStateOf(false) }
+    var choosingPause by rememberSaveable { mutableStateOf(false) }
 
     // O filtro também apaga os vencidos, mas só quando bloqueia uma ligação.
     LaunchedEffect(database) { database.blockedCallDao().deleteExpired(Instant.now()) }
@@ -121,7 +122,11 @@ fun HomeScreen(
                     },
                     onPause = {
                         haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
-                        PauseControl.start(context, Pause(it.endFrom(ZonedDateTime.now())))
+                        PauseControl.start(context, it.startingAt(ZonedDateTime.now()))
+                    },
+                    onCustomPause = {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        choosingPause = true
                     },
                     onEndPause = {
                         haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
@@ -153,6 +158,13 @@ fun HomeScreen(
             }
         }
         UndoSnackbarHost(undo, Modifier.align(Alignment.BottomCenter))
+    }
+
+    if (choosingPause) {
+        CustomPauseSheet(
+            onPause = { PauseControl.start(context, Pause(Instant.now().plus(it))) },
+            onDismiss = { choosingPause = false },
+        )
     }
 }
 

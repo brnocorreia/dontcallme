@@ -17,6 +17,7 @@ class ProtectionCheckService : JobService() {
             ProtectionAlert.show(this)
         }
         PauseControl.checkProtection(this)
+        PauseControl.remindEndlessPause(this)
         return false
     }
 

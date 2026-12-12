@@ -100,7 +100,7 @@ class PauseWidget : AppWidgetProvider() {
         private fun subtitle(context: Context, protected: Boolean, pause: Pause?, blocks: Int?): String? = when {
             !protected -> null
             // Com a hora do fim, o texto não engana se o widget demorar a atualizar.
-            pause != null -> context.getString(R.string.pause_ends_at, formatTime(context, pause.end))
+            pause != null -> formatPauseEnd(context, pause)
             blocks == null || blocks == 0 -> null
             else -> context.resources.getQuantityString(R.plurals.widget_blocks, blocks, blocks)
         }
@@ -128,7 +128,13 @@ class PauseWidget : AppWidgetProvider() {
                 setViewVisibility(R.id.widget_button, if (protected) View.VISIBLE else View.GONE)
                 setTextViewText(
                     R.id.widget_button,
-                    context.getString(if (pause != null) R.string.pause_end else R.string.pause_for_one_hour),
+                    context.getString(
+                        when {
+                            pause == null -> R.string.pause_for_one_hour
+                            pause.end == null -> R.string.pause_resume_short
+                            else -> R.string.pause_end
+                        },
+                    ),
                 )
                 setColor(R.id.widget_button, "setTextColor", look.container)
                 setColorStateList(R.id.widget_button, "setBackgroundTintList", look.content)

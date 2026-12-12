@@ -24,11 +24,26 @@
     <string name="pause_one_hour">1 h</string>
     <string name="pause_four_hours">4 h</string>
     <string name="pause_end_of_day">Until the end of the day</string>
+    <string name="pause_custom">Other duration</string>
+    <string name="pause_until_resumed">Until I resume it</string>
     <string name="pause_ends_at">Blocking resumes at %1$s</string>
+    <!-- Dia da semana e hora. -->
+    <string name="pause_ends_on_day">Blocking resumes %1$s at %2$s</string>
+    <string name="pause_endless">Until you resume it</string>
     <string name="pause_remaining_minutes">%1$d min</string>
     <string name="pause_remaining_hours">%1$d h %2$02d min</string>
+    <string name="pause_remaining_days">%1$d d %2$d h</string>
     <string name="pause_end">End pause</string>
+    <string name="pause_resume">Resume blocking</string>
+    <string name="pause_resume_short">Resume</string>
     <string name="pause_for_one_hour">Pause 1 h</string>
+    <string name="pause_custom_title">Pause for how long?</string>
+    <string name="pause_days">Days</string>
+    <string name="pause_hours">Hours</string>
+    <string name="pause_minutes">Minutes</string>
+    <string name="pause_increase">More: %1$s</string>
+    <string name="pause_decrease">Less: %1$s</string>
+    <string name="pause_confirm">Pause</string>
 
     <string name="history_tab">History</string>
     <string name="history_title">Blocked calls</string>
@@ -66,6 +81,7 @@
     <string name="tile_label">Call blocking</string>
     <string name="tile_active">On</string>
     <string name="tile_paused">Paused until %1$s</string>
+    <string name="tile_paused_endless">Paused</string>
 
     <string name="allowed_title">Allowed</string>
     <string name="allowed_subtitle">Always ring, even if not in your contacts</string>

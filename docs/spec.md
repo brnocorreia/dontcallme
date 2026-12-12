@@ -15,7 +15,7 @@ Um app leve que bloqueia toda ligação de número que não está nos contatos, 
 | **Desconhecido** | Número que não está nos contatos |
 | **Liberado** | Entrada da lista do usuário: número exato ou prefixo |
 | **Bloqueio** | O celular não toca nem mostra a chamada |
-| **Pausa** | Período com fim definido em que nada é bloqueado |
+| **Pausa** | Período em que nada é bloqueado, com hora para acabar ou até o usuário reativar o bloqueio |
 | **Retorno** | Ligação recebida de um número para o qual liguei há pouco tempo |
 | **Proteção ativa** | O app é o filtro de chamadas padrão do Android |
 
@@ -51,7 +51,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 
 ### Pausa
 13. Como usuário, quero pausar por 1 hora com um toque nas Configurações Rápidas, para quando espero um entregador.
-14. Como usuário, quero escolher no app entre 30 min, 1 h, 4 h e até o fim do dia.
+14. Como usuário, quero escolher no app entre 30 min, 1 h, 4 h, até o fim do dia, outro tempo à minha escolha ou até eu reativar.
 15. Como usuário, quero que o bloqueio volte sozinho ao fim da pausa.
 16. Como usuário, quero encerrar a pausa antes da hora.
 
@@ -86,11 +86,11 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Detalhes da ligação:** hora, tipo do número (celular, fixo, 0800, 0303 ou internacional) e estado, deduzidos dos dígitos, quantas vezes o número foi bloqueado e as outras 3 ligações mais recentes dele. A verificação de origem só aparece quando a operadora a informa. Com a permissão, o nome vai para o topo e a cidade fica no lugar do estado. A verificação é só informativa e não muda a decisão.
 - **Nome e cidade de quem liga:** copiados do registro de chamadas do Android, só das ligações bloqueadas pelo app, com permissão opcional ([ADR 0007](adr/0007-ler-o-registro-de-chamadas.md)). O pedido aparece nos detalhes de uma ligação até a primeira resposta e continua em Configurações. O nome também aparece na lista e na notificação, e vira o apelido ao liberar o número.
 - **Notificação de bloqueio:** silenciosa e agrupada, com as 8 mais recentes. Tocar nela abre o Histórico, que remove todas ao ser aberto. Vem ligada. Desligá-la não afeta o aviso de proteção inativa.
-- **Notificação de pausa:** silenciosa, com o tempo restante e o botão **Encerrar pausa**. O próprio Android a remove na hora do fim. Vem ligada e só aparece com a proteção ativa. Volta ao reiniciar o aparelho, mas não ao abrir o app, para respeitar quem a dispensou.
+- **Notificação de pausa:** silenciosa, com o tempo restante e o botão **Encerrar pausa**. O próprio Android a remove na hora do fim. Vem ligada e só aparece com a proteção ativa. Volta ao reiniciar o aparelho, mas não ao abrir o app, para respeitar quem a dispensou. Em uma pausa sem fim, não há tempo restante, e a verificação diária a mostra de novo mesmo se tiver sido dispensada, para o bloqueio não ficar desligado por esquecimento.
 - **Widget:** mostra o estado com o mascote e as cores dele, no tema do aparelho. Com a proteção ativa, mostra também quantas ligações foram bloqueadas nas últimas 24 horas, se houver alguma. O botão pausa por 1 hora ou encerra a pausa. Configurações oferece adicioná-lo à tela inicial; removê-lo é pela própria tela inicial. No fim da pausa, ou quando um bloqueio completa 24 horas, pode demorar até 10 minutos para atualizar, porque o app não pede permissão de alarme exato. Por isso, na pausa, ele mostra a hora em que o bloqueio volta.
-- **Pausa:** guardada como hora de término, sem tarefa agendada para religar o bloqueio. Se duas pausas coincidirem, vale a que termina mais tarde.
+- **Pausa:** guardada como hora de término, sem tarefa agendada para religar o bloqueio. O tempo escolhido pelo usuário vai de 5 minutos a 7 dias. Se duas pausas coincidirem, vale a que termina mais tarde; a sem fim vale mais que qualquer outra. Quando o bloqueio não volta no mesmo dia, o app mostra também o dia.
 - **Emergência:** ligar para 190, 192 ou 193 inicia a pausa de 2 horas mesmo com o retorno de ligações desligado. O Início mostra o motivo.
-- **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. É o único trabalho periódico do app.
+- **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. Também lembra de uma pausa sem fim. É o único trabalho periódico do app.
 - **Importação:** soma à lista atual, sem apagar nem duplicar entradas.
 - **Interface:** Jetpack Compose, com tema claro e escuro. Vale o do aparelho ou o escolhido em Configurações. Quatro telas: Início (estado, pausa e os 5 bloqueios mais recentes), Histórico, Liberados e Configurações. No Início, rolar minimiza o estado em uma barra fixa. Cores e fonte são do app, sem seguir as do sistema. Um mascote mostra o estado: dorme com a proteção ativa, acorda na pausa e se assusta sem proteção. A barra de navegação usa as cores dele, para o estado ser visto de qualquer aba. O estado aparece sempre também em texto. Liberar e remover um número e excluir uma ligação do histórico valem na hora e podem ser desfeitos no aviso que aparece.
 - **Idiomas:** português, inglês e espanhol. Vale o idioma do aparelho ou o escolhido em Configurações, que é o mesmo das configurações do Android. Se o do aparelho for outro, o app fica em inglês. A tradução é só da interface: as regras de número continuam as do Brasil.
