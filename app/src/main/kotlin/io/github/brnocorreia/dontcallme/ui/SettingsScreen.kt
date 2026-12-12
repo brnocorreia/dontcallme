@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -58,6 +59,8 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
     val preferences = remember(context) { Preferences(context) }
     val returnWindow by remember(preferences) { preferences.observeReturnWindow() }
         .collectAsStateWithLifecycle(preferences.returnWindow)
+    val notifyBlocks by remember(preferences) { preferences.observeNotifyBlocks() }
+        .collectAsStateWithLifecycle(preferences.notifyBlocks)
     val theme by remember(preferences) { preferences.observeTheme() }
         .collectAsStateWithLifecycle(preferences.theme)
     var language by remember(context) { mutableStateOf(context.appLanguage) }
@@ -98,6 +101,18 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 selected = returnWindow,
                 label = { it.label },
                 onSelect = { option -> select(option, returnWindow) { preferences.returnWindow = it } },
+            )
+            SwitchSetting(
+                title = stringResource(R.string.notify_blocks_title),
+                description = stringResource(R.string.notify_blocks_description),
+                checked = notifyBlocks,
+                onCheckedChange = { checked ->
+                    haptics.performHapticFeedback(
+                        if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+                    )
+                    preferences.notifyBlocks = checked
+                },
+                modifier = Modifier.padding(top = 24.dp),
             )
             ChoiceSetting(
                 title = stringResource(R.string.theme_title),
@@ -175,6 +190,37 @@ private fun <T> ChoiceSetting(
                 Text(stringResource(label(option)), style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SwitchSetting(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1)
+    val colors = listItemColors()
+    SegmentedListItem(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        // Quem mostra o estado é o interruptor; o item não muda de forma nem de cor.
+        shapes = shapes.copy(selectedShape = shapes.shape),
+        colors = colors.copy(
+            selectedContainerColor = colors.containerColor,
+            selectedContentColor = colors.contentColor,
+            selectedSupportingContentColor = colors.supportingContentColor,
+        ),
+        supportingContent = { Text(description) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        modifier = modifier
+            .listItemSpacing(index = 0, count = 1)
+            .semantics { role = Role.Switch },
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
     }
 }
 

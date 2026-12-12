@@ -10,6 +10,7 @@
 
     <string name="alert_channel">Proteção inativa</string>
     <string name="alert_description">Desconhecidos voltaram a tocar. Toque para reativar o bloqueio.</string>
+    <string name="block_notification_text">Ligação bloqueada</string>
     <string name="protection_paused">Bloqueio pausado</string>
     <string name="protection_paused_description">Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
 
@@ -82,6 +83,8 @@
     <string name="return_seven_days">7 dias</string>
     <string name="return_thirty_days">30 dias</string>
     <string name="return_off">Desligado</string>
+    <string name="notify_blocks_title">Notificar cada bloqueio</string>
+    <string name="notify_blocks_description">Em silêncio, sem tocar nem vibrar.</string>
     <string name="same_as_device">Igual ao do aparelho</string>
     <string name="theme_title">Tema</string>
     <string name="theme_light">Claro</string>

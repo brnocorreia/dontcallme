@@ -35,9 +35,10 @@ import androidx.core.view.WindowCompat
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.data.Preferences
 
+/** [start] só vale ao abrir: ao recriar a tela, fica a aba em que o usuário estava. */
 @Composable
-fun DontCallMeApp() {
-    var current by rememberSaveable { mutableStateOf(Screen.Home) }
+fun DontCallMeApp(start: Screen) {
+    var current by rememberSaveable { mutableStateOf(start) }
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val undoLabel = stringResource(R.string.undo)

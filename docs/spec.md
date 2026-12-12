@@ -79,6 +79,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Prefixos:** escritos com `*` no fim, por exemplo `113003*`. O `*` sozinho não é aceito.
 - **Ligações feitas:** o Android informa o app quando o usuário liga para um desconhecido. O app grava número e hora, e apaga os registros com mais de 30 dias. Com o recurso desligado, nada é gravado.
 - **Histórico:** o app grava número e hora de cada bloqueio, e apaga os registros com mais de 90 dias ao bloquear uma ligação e ao abrir a tela Início.
+- **Notificação de bloqueio:** silenciosa e agrupada, com as 8 mais recentes. Tocar nela abre o Histórico, que remove todas ao ser aberto. Vem ligada. Desligá-la não afeta o aviso de proteção inativa.
 - **Pausa:** guardada como hora de término, sem tarefa agendada para religar. Se duas pausas coincidirem, vale a que termina mais tarde.
 - **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. É o único trabalho periódico do app.
 - **Importação:** soma à lista atual, sem apagar nem duplicar entradas.

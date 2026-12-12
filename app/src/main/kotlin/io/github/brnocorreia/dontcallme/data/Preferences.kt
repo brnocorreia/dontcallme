@@ -55,6 +55,13 @@ class Preferences(context: Context) {
 
     fun observeReturnWindow(): Flow<ReturnWindow> = observe(RETURN_DAYS) { returnWindow }
 
+    /** Não vale para o aviso de proteção inativa, que sempre é enviado. */
+    var notifyBlocks: Boolean
+        get() = stored.getBoolean(NOTIFY_BLOCKS, true)
+        set(value) = stored.edit { putBoolean(NOTIFY_BLOCKS, value) }
+
+    fun observeNotifyBlocks(): Flow<Boolean> = observe(NOTIFY_BLOCKS) { notifyBlocks }
+
     /** Cópia para mostrar a escolha: o Android aplica o tema, mas não informa qual foi escolhido. */
     var theme: ThemeMode
         get() = ThemeMode.fromNightMode(stored.getInt(NIGHT_MODE, ThemeMode.System.nightMode))
@@ -75,6 +82,7 @@ class Preferences(context: Context) {
     private companion object {
         const val PAUSED_UNTIL = "paused_until"
         const val RETURN_DAYS = "return_days"
+        const val NOTIFY_BLOCKS = "notify_blocks"
         const val NIGHT_MODE = "night_mode"
     }
 }
