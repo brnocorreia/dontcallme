@@ -14,6 +14,8 @@
     <string name="protection_paused">Bloqueio pausado</string>
     <string name="protection_paused_description">Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
     <string name="protection_paused_emergency">Você ligou para um número de emergência. Todas as ligações tocam, porque o retorno pode vir de outro número.</string>
+    <string name="off_hours">Fora do horário</string>
+    <string name="off_hours_description">Nenhuma rotina bloqueia agora. Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
 
     <string name="hero_expand">Mostrar opções</string>
 
@@ -84,6 +86,30 @@
     <string name="tile_paused">Pausado até %1$s</string>
     <string name="tile_paused_endless">Pausado</string>
 
+    <string name="routines_title">Rotinas</string>
+    <string name="routines_open">Ver rotinas</string>
+    <string name="routines_item">Rotinas de proteção</string>
+    <string name="routines_always">Bloqueio o tempo todo</string>
+    <string name="routines_subtitle">Fora destes horários, todas as ligações tocam.</string>
+    <string name="routines_empty_description">Crie uma rotina para bloquear só em certos dias e horários. Fora dela, todas as ligações tocam.</string>
+    <string name="routine_add">Nova rotina</string>
+    <string name="routine_edit">Editar rotina</string>
+    <string name="routine_name">Nome (opcional)</string>
+    <string name="routine_name_example">Ex.: trabalho, noite</string>
+    <string name="routine_days">Dias</string>
+    <string name="routine_days_empty">Escolha ao menos um dia.</string>
+    <string name="routine_every_day">Todos os dias</string>
+    <string name="routine_weekdays">Segunda a sexta</string>
+    <string name="routine_weekends">Fins de semana</string>
+    <string name="routine_hours">Horários</string>
+    <string name="routine_all_day">Dia todo</string>
+    <string name="routine_start">Início</string>
+    <string name="routine_end">Fim</string>
+    <string name="routine_next_day">Termina no dia seguinte</string>
+    <string name="routine_add_range">Adicionar horário</string>
+    <string name="routine_remove_range">Remover %1$s</string>
+    <string name="routine_removed_message">Rotina removida</string>
+
     <string name="allowed_title">Liberados</string>
     <string name="allowed_subtitle">Sempre tocam, mesmo fora dos contatos</string>
     <string name="allowed_empty">Nenhum número liberado</string>
@@ -111,6 +137,9 @@
     <string name="remove">Remover</string>
     <string name="undo">Desfazer</string>
     <string name="loading">Carregando</string>
+    <string name="back">Voltar</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancelar</string>
 
     <string name="settings_title">Configurações</string>
     <string name="return_title">Retorno de ligações</string>

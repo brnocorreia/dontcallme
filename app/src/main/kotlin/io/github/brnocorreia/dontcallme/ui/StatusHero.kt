@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +64,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import io.github.brnocorreia.dontcallme.Pause
+import io.github.brnocorreia.dontcallme.Blocking
 import io.github.brnocorreia.dontcallme.PauseOption
 import io.github.brnocorreia.dontcallme.R
 import java.time.Instant
@@ -145,19 +144,21 @@ private class HeroGeometry(density: Density, val statusBar: Int) {
  * Topo do Início: estado da proteção e o que dá para fazer com ele. Minimiza conforme [state].
  *
  * Ao mudar de estado, o novo se abre em um círculo a partir do mascote, por cima do antigo. Os dois
- * ficam parados no lugar, sem cores intermediárias. Ativo e pausado têm a mesma altura.
+ * ficam parados no lugar, sem cores intermediárias. Cada um tem a altura do que mostra, e a do topo
+ * acompanha a troca.
  */
 @Composable
 fun StatusHero(
     mood: Mood,
     state: HeroState,
-    pause: Pause?,
+    blocking: Blocking,
     showDefaultApps: Boolean,
     onActivate: () -> Unit,
     onOpenDefaultApps: () -> Unit,
     onPause: (PauseOption) -> Unit,
     onCustomPause: () -> Unit,
     onEndPause: () -> Unit,
+    onOpenRoutines: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var from by remember { mutableStateOf(mood) }
@@ -174,8 +175,8 @@ fun StatusHero(
     val changing = from != to
 
     // A pausa encerrada continua na tela até ser coberta.
-    var shownPause by remember { mutableStateOf(pause ?: Pause(Instant.now())) }
-    if (pause != null) shownPause = pause
+    var shownOff by remember { mutableStateOf(blocking as? Blocking.Off ?: Blocking.OffHours(Instant.now())) }
+    if (blocking is Blocking.Off) shownOff = blocking
 
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
@@ -184,8 +185,7 @@ fun StatusHero(
     val bodyColor by animateColorAsState(heroColors(to).mascot, colorSpec, label = "corpo")
     val inkColor by animateColorAsState(heroColors(to).ink, colorSpec, label = "rosto")
 
-    // Ativo e pausado sempre existem, para um saber a altura do outro.
-    val moods = Mood.entries.filter { it != Mood.Alarmed || it == from || it == to }
+    val moods = setOf(from, to)
     Layout(
         modifier = modifier
             .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
@@ -201,11 +201,11 @@ fun StatusHero(
         content = {
             moods.forEach { layer ->
                 key(layer) {
-                    HeroLayer(layer, state, geometry, shownPause, Modifier.layoutId(layer)) {
+                    HeroLayer(layer, state, geometry, shownOff, Modifier.layoutId(layer)) {
                         val colors = heroColors(layer)
                         when (layer) {
                             Mood.Asleep -> PauseOptions(colors.content, onPause, onCustomPause)
-                            Mood.Awake -> PauseCountdown(shownPause, colors, onEndPause)
+                            Mood.Awake -> ResumeCountdown(shownOff, colors, onEndPause, onOpenRoutines)
                             Mood.Alarmed -> Activation(showDefaultApps, colors, onActivate, onOpenDefaultApps)
                         }
                     }
@@ -216,13 +216,11 @@ fun StatusHero(
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val layers = moods.associateWith { id -> measurables.first { it.layoutId == id } }
-        val natural = layers.mapValues { (_, layer) -> layer.maxIntrinsicHeight(width) }
-        val calmHeight = maxOf(natural.getValue(Mood.Asleep), natural.getValue(Mood.Awake))
-        fun heightOf(id: Mood) = if (id == Mood.Alarmed) natural.getValue(id) else calmHeight
+        val heights = layers.mapValues { (_, layer) -> layer.maxIntrinsicHeight(width) }
 
-        val expanded = lerp(heightOf(from), heightOf(to), reveal.value)
+        val expanded = lerp(heights.getValue(from), heights.getValue(to), reveal.value)
         state.range = (expanded - geometry.compactHeight).toFloat()
-        val placeables = layers.mapValues { (id, layer) -> layer.measure(Constraints.fixed(width, heightOf(id))) }
+        val placeables = layers.mapValues { (id, layer) -> layer.measure(Constraints.fixed(width, heights.getValue(id))) }
         val mascot = measurables.first { it.layoutId == "mascot" }.measure(Constraints())
 
         val height = expanded - state.offset.roundToInt()
@@ -256,15 +254,18 @@ private fun HeroLayer(
     mood: Mood,
     state: HeroState,
     geometry: HeroGeometry,
-    pause: Pause,
+    off: Blocking.Off,
     modifier: Modifier,
     controls: @Composable () -> Unit,
 ) {
     val colors = heroColors(mood)
     val (title, description) = when (mood) {
         Mood.Asleep -> R.string.protection_active to R.string.protection_active_description
-        Mood.Awake -> R.string.protection_paused to
-            if (pause.emergency) R.string.protection_paused_emergency else R.string.protection_paused_description
+        Mood.Awake -> when (off) {
+            is Blocking.OffHours -> R.string.off_hours to R.string.off_hours_description
+            is Blocking.Paused -> R.string.protection_paused to
+                if (off.pause.emergency) R.string.protection_paused_emergency else R.string.protection_paused_description
+        }
         Mood.Alarmed -> R.string.protection_inactive to R.string.protection_inactive_description
     }
     Layout(
@@ -281,11 +282,7 @@ private fun HeroLayer(
                     liveRegion = LiveRegionMode.Polite
                 },
             )
-            // Se um estado for mais baixo que o outro, a sobra fica entre o texto e os controles.
-            Column(
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = stringResource(description),
                     style = MaterialTheme.typography.bodyLarge,
@@ -293,11 +290,11 @@ private fun HeroLayer(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 24.dp),
                 )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) { controls() }
+                controls()
             }
             // Só com o topo minimizado.
             Text(
-                text = if (mood == Mood.Awake && pause.end != null) remainingTime(pause.end) else "",
+                text = off.resumesAt?.takeIf { mood == Mood.Awake }?.let { remainingTime(it) }.orEmpty(),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.content,
                 maxLines = 1,

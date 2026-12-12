@@ -12,7 +12,8 @@ Uma ligação toca se o número:
 2. é de emergência (190, 192 ou 193);
 3. está na lista de liberados, por número exato ou prefixo;
 4. chegou durante uma pausa do bloqueio;
-5. recebeu uma ligação sua recentemente (7 dias por padrão).
+5. chegou fora do horário das rotinas, se houver alguma ligada;
+6. recebeu uma ligação sua recentemente (7 dias por padrão).
 
 Nos demais casos, é bloqueada.
 
@@ -81,6 +82,7 @@ Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
 | Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
 | Ligação recebida de 190, 192 ou 193 | `mCallState=1` e a chamada aparece |
 | Bloqueio pausado | `mCallState=1` e a chamada aparece |
+| Fora do horário das rotinas | `mCallState=1` e a chamada aparece |
 | Retorno de um número discado dentro do prazo | `mCallState=1` e a chamada aparece |
 | Proteção inativa | `mCallState=1` e a chamada aparece |
 

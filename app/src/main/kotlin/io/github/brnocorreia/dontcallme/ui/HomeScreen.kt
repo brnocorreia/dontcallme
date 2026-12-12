@@ -50,8 +50,8 @@ import androidx.compose.ui.unit.dp
 import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.PauseControl
 import io.github.brnocorreia.dontcallme.R
+import io.github.brnocorreia.dontcallme.Schedule
 import io.github.brnocorreia.dontcallme.data.AppDatabase
-import io.github.brnocorreia.dontcallme.data.Preferences
 import io.github.brnocorreia.dontcallme.deleteExpired
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -63,10 +63,10 @@ private const val PREVIEW_SIZE = 5
 @Composable
 fun HomeScreen(
     protection: ProtectionState,
-    preferences: Preferences,
     history: BlockHistory,
     undo: UndoSnackbar,
     onOpenHistory: () -> Unit,
+    onOpenRoutines: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -111,7 +111,7 @@ fun HomeScreen(
                 StatusHero(
                     mood = protection.mood,
                     state = hero,
-                    pause = protection.pause,
+                    blocking = protection.blocking,
                     showDefaultApps = requestDenied,
                     onActivate = {
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -132,6 +132,7 @@ fun HomeScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
                         PauseControl.end(context)
                     },
+                    onOpenRoutines = onOpenRoutines,
                     modifier = if (minimized) {
                         Modifier.clickable(onClickLabel = expandLabel) {
                             scope.launch { list.animateScrollToItem(0) }
@@ -142,6 +143,9 @@ fun HomeScreen(
                     },
                 )
                 LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
+                    item(key = "routines") {
+                        RoutinesItem(protection.routines, onOpenRoutines, Modifier.padding(top = 16.dp))
+                    }
                     historyPreview(history, onOpenHistory)
                 }
             },
@@ -162,6 +166,7 @@ fun HomeScreen(
 
     if (choosingPause) {
         CustomPauseSheet(
+            schedule = remember(protection.routines) { Schedule(protection.routines) },
             onPause = { PauseControl.start(context, Pause(Instant.now().plus(it))) },
             onDismiss = { choosingPause = false },
         )

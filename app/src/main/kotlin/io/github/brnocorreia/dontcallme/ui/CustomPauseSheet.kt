@@ -43,9 +43,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.brnocorreia.dontcallme.R
+import io.github.brnocorreia.dontcallme.Schedule
 import io.github.brnocorreia.dontcallme.formatResume
 import java.time.Duration
-import java.time.Instant
+import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -57,7 +58,7 @@ private const val MAX = 7 * DAY
 /** Escolha de uma duração de 5 minutos a 7 dias, com a hora em que o bloqueio volta. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun CustomPauseSheet(onPause: (Duration) -> Unit, onDismiss: () -> Unit) {
+fun CustomPauseSheet(schedule: Schedule, onPause: (Duration) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -67,10 +68,10 @@ fun CustomPauseSheet(onPause: (Duration) -> Unit, onDismiss: () -> Unit) {
     )
     // Um total só, para os minutos passarem para as horas e as horas para os dias.
     var minutes by rememberSaveable { mutableIntStateOf(2 * HOUR) }
-    val now by produceState(Instant.now()) {
+    val now by produceState(ZonedDateTime.now()) {
         while (true) {
             delay(1_000)
-            value = Instant.now()
+            value = ZonedDateTime.now()
         }
     }
 
@@ -97,7 +98,7 @@ fun CustomPauseSheet(onPause: (Duration) -> Unit, onDismiss: () -> Unit) {
                 DurationPart(R.string.pause_minutes, minutes % HOUR, STEP, minutes, ::change, Modifier.weight(1f))
             }
             Text(
-                text = formatResume(context, now.plus(Duration.ofMinutes(minutes.toLong()))),
+                text = formatResume(context, schedule.resumesAt(now.plusMinutes(minutes.toLong())).toInstant()),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier

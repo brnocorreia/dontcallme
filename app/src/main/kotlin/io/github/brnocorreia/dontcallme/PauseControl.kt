@@ -16,12 +16,15 @@ object PauseControl {
         refresh(context)
     }
 
-    /** Sem proteção não há o que pausar, e mostrar uma pausa seria falso. */
+    /**
+     * Sem proteção não há o que pausar, e mostrar uma pausa seria falso. Chame também ao mudar as
+     * rotinas, que definem quando o bloqueio volta.
+     */
     fun refresh(context: Context) {
         val preferences = Preferences(context)
-        val pause = preferences.pause?.takeIf { it.isActive(Instant.now()) }
-        if (pause != null && preferences.notifyPause && isProtectionActive(context)) {
-            PauseNotification.show(context, pause)
+        val paused = preferences.pause?.isActive(Instant.now()) == true
+        if (paused && preferences.notifyPause && isProtectionActive(context)) {
+            PauseNotification.update(context)
         } else {
             PauseNotification.cancel(context)
         }

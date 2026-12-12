@@ -16,6 +16,8 @@
     <string name="protection_paused">Blocking paused</string>
     <string name="protection_paused_description">Every call rings, including unknown callers and hidden numbers.</string>
     <string name="protection_paused_emergency">You called an emergency number. Every call rings, because the call back may come from another number.</string>
+    <string name="off_hours">Outside your schedule</string>
+    <string name="off_hours_description">None of your routines is blocking right now. Every call rings, including unknown callers and hidden numbers.</string>
 
     <string name="hero_expand">Show options</string>
 
@@ -83,6 +85,30 @@
     <string name="tile_paused">Paused until %1$s</string>
     <string name="tile_paused_endless">Paused</string>
 
+    <string name="routines_title">Routines</string>
+    <string name="routines_open">See routines</string>
+    <string name="routines_item">Protection routines</string>
+    <string name="routines_always">Blocking all the time</string>
+    <string name="routines_subtitle">Outside these times, every call rings.</string>
+    <string name="routines_empty_description">Create a routine to block only on certain days and times. Outside it, every call rings.</string>
+    <string name="routine_add">New routine</string>
+    <string name="routine_edit">Edit routine</string>
+    <string name="routine_name">Name (optional)</string>
+    <string name="routine_name_example">E.g. work, night</string>
+    <string name="routine_days">Days</string>
+    <string name="routine_days_empty">Choose at least one day.</string>
+    <string name="routine_every_day">Every day</string>
+    <string name="routine_weekdays">Monday to Friday</string>
+    <string name="routine_weekends">Weekends</string>
+    <string name="routine_hours">Times</string>
+    <string name="routine_all_day">All day</string>
+    <string name="routine_start">Start</string>
+    <string name="routine_end">End</string>
+    <string name="routine_next_day">Ends the next day</string>
+    <string name="routine_add_range">Add times</string>
+    <string name="routine_remove_range">Remove %1$s</string>
+    <string name="routine_removed_message">Routine removed</string>
+
     <string name="allowed_title">Allowed</string>
     <string name="allowed_subtitle">Always ring, even if not in your contacts</string>
     <string name="allowed_empty">No allowed numbers</string>
@@ -110,6 +136,9 @@
     <string name="remove">Remove</string>
     <string name="undo">Undo</string>
     <string name="loading">Loading</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
 
     <string name="settings_title">Settings</string>
     <string name="return_title">Returned calls</string>

@@ -7,17 +7,12 @@ import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.ReturnWindow
 import io.github.brnocorreia.dontcallme.ThemeMode
 import io.github.brnocorreia.dontcallme.laterPause
-import java.time.Duration
 import java.time.Instant
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.transformLatest
 
 /** Configurações e pausa. O Android mantém uma só instância do arquivo por processo. */
 class Preferences(context: Context) {
@@ -30,22 +25,7 @@ class Preferences(context: Context) {
             Pause(Instant.ofEpochMilli(end).takeIf { end != ENDLESS }, stored.getBoolean(EMERGENCY_PAUSE, false))
         }
 
-    /** A pausa em vigor, ou nulo. Emite de novo quando ela termina sozinha. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val activePause: Flow<Pause?> = observe(PAUSED_UNTIL) { pause }
-        .transformLatest { pause ->
-            if (pause != null && pause.end == null) {
-                emit(pause)
-                return@transformLatest
-            }
-            while (pause?.end != null && pause.isActive(Instant.now())) {
-                emit(pause)
-                // O mínimo evita repetir o laço na fração de milissegundo final.
-                delay(Duration.between(Instant.now(), pause.end).toMillis().coerceAtLeast(1))
-            }
-            emit(null)
-        }
-        .distinctUntilChanged()
+    fun observePause(): Flow<Pause?> = observe(PAUSED_UNTIL) { pause }
 
     /** Não encurta uma pausa mais longa em vigor. Chame por PauseControl, que também atualiza a notificação e o widget. */
     fun startPause(new: Pause) {
