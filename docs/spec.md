@@ -69,6 +69,8 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 25. Como usuário, quero ser avisado se a proteção deixar de funcionar, e reativá-la com um toque.
 26. Como usuário, quero uma notificação silenciosa enquanto o bloqueio está pausado, com um botão para encerrar a pausa e opção de desligar.
 27. Como usuário, quero um widget que mostre o estado da proteção e pause ou encerre a pausa com um toque.
+28. Como usuário, quero tocar em uma ligação do histórico para ver os detalhes dela, liberar o número ou excluí-la do histórico.
+29. Como usuário, quero ver o nome e a cidade de quem ligou, quando existirem, para decidir se vale liberar.
 
 ## Decisões de implementação
 
@@ -80,7 +82,9 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Normalização:** `+55`, `0055`, `0` com DDD e `0` com operadora e DDD equivalem ao mesmo número nacional. Prefixos como 0800, 0300, 0303, 0500 e 0900 mantêm o zero. Números curtos e de outros países não são alterados.
 - **Prefixos:** escritos com `*` no fim, por exemplo `113003*`. O `*` sozinho não é aceito.
 - **Ligações feitas:** o Android informa o app quando o usuário liga para um desconhecido. O app grava número e hora, e apaga os registros com mais de 30 dias. Com o recurso desligado, nada é gravado.
-- **Histórico:** o app grava número e hora de cada bloqueio, e apaga os registros com mais de 90 dias ao bloquear uma ligação e ao abrir a tela Início.
+- **Histórico:** o app grava número, hora e verificação de origem de cada bloqueio, e apaga os registros com mais de 90 dias ao bloquear uma ligação e ao abrir a tela Início.
+- **Detalhes da ligação:** hora, tipo do número (celular, fixo, 0800, 0303 ou internacional) e estado, deduzidos dos dígitos, quantas vezes o número foi bloqueado e as outras 3 ligações mais recentes dele. A verificação de origem só aparece quando a operadora a informa. Com a permissão, o nome vai para o topo e a cidade fica no lugar do estado. A verificação é só informativa e não muda a decisão.
+- **Nome e cidade de quem liga:** copiados do registro de chamadas do Android, só das ligações bloqueadas pelo app, com permissão opcional ([ADR 0007](adr/0007-ler-o-registro-de-chamadas.md)). O pedido aparece nos detalhes de uma ligação até a primeira resposta e continua em Configurações. O nome também aparece na lista e na notificação, e vira o apelido ao liberar o número.
 - **Notificação de bloqueio:** silenciosa e agrupada, com as 8 mais recentes. Tocar nela abre o Histórico, que remove todas ao ser aberto. Vem ligada. Desligá-la não afeta o aviso de proteção inativa.
 - **Notificação de pausa:** silenciosa, com o tempo restante e o botão **Encerrar pausa**. O próprio Android a remove na hora do fim. Vem ligada e só aparece com a proteção ativa. Volta ao reiniciar o aparelho, mas não ao abrir o app, para respeitar quem a dispensou.
 - **Widget:** mostra o estado com o mascote e as cores dele, no tema do aparelho. O botão pausa por 1 hora ou encerra a pausa. Configurações oferece adicioná-lo à tela inicial; removê-lo é pela própria tela inicial. No fim da pausa, pode demorar até 10 minutos para atualizar, porque o app não pede permissão de alarme exato. Por isso ele mostra a hora em que o bloqueio volta.
@@ -88,10 +92,10 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Emergência:** ligar para 190, 192 ou 193 inicia a pausa de 2 horas mesmo com o retorno de ligações desligado. O Início mostra o motivo.
 - **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. É o único trabalho periódico do app.
 - **Importação:** soma à lista atual, sem apagar nem duplicar entradas.
-- **Interface:** Jetpack Compose, com tema claro e escuro. Vale o do aparelho ou o escolhido em Configurações. Quatro telas: Início (estado, pausa e os 5 bloqueios mais recentes), Histórico, Liberados e Configurações. No Início, rolar minimiza o estado em uma barra fixa. Cores e fonte são do app, sem seguir as do sistema. Um mascote mostra o estado: dorme com a proteção ativa, acorda na pausa e se assusta sem proteção. A barra de navegação usa as cores dele, para o estado ser visto de qualquer aba. O estado aparece sempre também em texto. Liberar e remover um número valem na hora e podem ser desfeitos no aviso que aparece.
+- **Interface:** Jetpack Compose, com tema claro e escuro. Vale o do aparelho ou o escolhido em Configurações. Quatro telas: Início (estado, pausa e os 5 bloqueios mais recentes), Histórico, Liberados e Configurações. No Início, rolar minimiza o estado em uma barra fixa. Cores e fonte são do app, sem seguir as do sistema. Um mascote mostra o estado: dorme com a proteção ativa, acorda na pausa e se assusta sem proteção. A barra de navegação usa as cores dele, para o estado ser visto de qualquer aba. O estado aparece sempre também em texto. Liberar e remover um número e excluir uma ligação do histórico valem na hora e podem ser desfeitos no aviso que aparece.
 - **Idiomas:** português, inglês e espanhol. Vale o idioma do aparelho ou o escolhido em Configurações, que é o mesmo das configurações do Android. Se o do aparelho for outro, o app fica em inglês. A tradução é só da interface: as regras de número continuam as do Brasil.
 - **Armazenamento:** banco local para liberados, histórico e ligações feitas; preferências locais para configurações e pausa. O backup automático do Android fica desligado.
-- **Permissões:** notificações, pedida ao usuário antes de ativar a proteção, porque o Android retira a que ele mesmo concede ao filtro quando o app perde esse papel, e aviso de aparelho reiniciado, que o Android concede sozinho e mantém a verificação diária e a notificação de pausa. Sem permissão de internet.
+- **Permissões:** notificações, pedida ao usuário antes de ativar a proteção, porque o Android retira a que ele mesmo concede ao filtro quando o app perde esse papel, e aviso de aparelho reiniciado, que o Android concede sozinho e mantém a verificação diária e a notificação de pausa. Opcional: registro de chamadas, para o nome e a cidade de quem liga. Sem permissão de internet.
 - **Versões:** do Android 14 (API 34) em diante, compilando com a API 37 e seguindo as regras de comportamento do Android 16 (`targetSdk` 36).
 
 ## Validação

@@ -36,17 +36,7 @@ object BlockNotification {
         shownCalls(manager).sortedByDescending { it.postTime }.drop(MAX_CALLS - 1)
             .forEach { manager.cancel(it.tag, it.id) }
 
-        val number = call.number?.let(::formatNumber) ?: context.getString(R.string.history_hidden_number)
-        manager.notify(
-            call.blockedAt.toString(),
-            CALL_ID,
-            builder(context)
-                .setContentTitle(number)
-                .setContentText(context.getString(R.string.block_notification_text))
-                .setWhen(call.blockedAt)
-                .setShowWhen(true)
-                .build(),
-        )
+        manager.notify(call.tag, CALL_ID, notification(context, call))
         manager.notify(
             SUMMARY_ID,
             builder(context)
@@ -54,6 +44,27 @@ object BlockNotification {
                 .setGroupSummary(true)
                 .build(),
         )
+    }
+
+    /** Põe o nome na notificação de [call]. Se o usuário já a dispensou, ela não volta. */
+    fun update(context: Context, call: BlockedCall) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (call.name != null && shownCalls(manager).any { it.tag == call.tag }) {
+            manager.notify(call.tag, CALL_ID, notification(context, call))
+        }
+    }
+
+    private val BlockedCall.tag: String get() = blockedAt.toString()
+
+    private fun notification(context: Context, call: BlockedCall): Notification {
+        val number = call.number?.let(::formatNumber) ?: context.getString(R.string.history_hidden_number)
+        val blocked = context.getString(R.string.block_notification_text)
+        return builder(context)
+            .setContentTitle(call.name ?: number)
+            .setContentText(if (call.name == null) blocked else "$number · $blocked")
+            .setWhen(call.blockedAt)
+            .setShowWhen(true)
+            .build()
     }
 
     fun cancelAll(context: Context) {

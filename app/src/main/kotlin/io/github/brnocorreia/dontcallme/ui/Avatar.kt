@@ -18,7 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.brnocorreia.dontcallme.R
 
@@ -45,7 +47,13 @@ private val DarkPalette = listOf(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun Avatar(seed: String, label: String?, modifier: Modifier = Modifier) {
+fun Avatar(
+    seed: String,
+    label: String?,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+) {
     val hash = seed.hashCode()
     val shape = when (hash.mod(6)) {
         0 -> MaterialShapes.Cookie4Sided
@@ -59,20 +67,20 @@ fun Avatar(seed: String, label: String?, modifier: Modifier = Modifier) {
     val (container, content) = palette[hash.floorDiv(6).mod(palette.size)]
     Box(
         modifier = modifier
-            .size(44.dp)
+            .size(size)
             .background(container, shape.toShape())
             .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         if (label == null) {
-            Icon(painterResource(R.drawable.ic_call_block), null, Modifier.size(20.dp), tint = content)
+            Icon(painterResource(R.drawable.ic_call_block), null, Modifier.size(size * 0.45f), tint = content)
         } else {
             // O tamanho da forma é fixo, então o texto não acompanha a fonte do sistema.
             val density = LocalDensity.current
             CompositionLocalProvider(
                 LocalDensity provides Density(density.density, fontScale = 1f),
             ) {
-                Text(label, color = content, style = MaterialTheme.typography.titleMedium)
+                Text(label, color = content, style = textStyle)
             }
         }
     }

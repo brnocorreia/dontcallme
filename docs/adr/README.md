@@ -10,3 +10,4 @@ Cada arquivo registra uma decisão, o contexto e as consequências. Decisões ac
 | [0004](0004-sem-testes-automatizados.md) | Adiar os testes automatizados | Aceita |
 | [0005](0005-sem-internet-e-instalacao-por-cabo.md) | Sem internet e com instalação por cabo | Aceita |
 | [0006](0006-recusar-na-hora-por-padrao.md) | Recusar a ligação na hora, por padrão | Aceita |
+| [0007](0007-ler-o-registro-de-chamadas.md) | Ler o nome e a cidade no registro de chamadas | Aceita |

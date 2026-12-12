@@ -6,6 +6,9 @@
     <!-- Ao reiniciar o aparelho, mantém a verificação diária agendada e repõe a notificação de pausa. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Opcional: nome e cidade das ligações que o app bloqueou (ADR 0007). -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

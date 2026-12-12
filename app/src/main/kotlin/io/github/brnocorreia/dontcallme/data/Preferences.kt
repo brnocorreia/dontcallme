@@ -78,6 +78,11 @@ class Preferences(context: Context) {
 
     fun observeNotifyPause(): Flow<Boolean> = observe(NOTIFY_PAUSE) { notifyPause }
 
+    /** O usuário recusou mostrar o nome e a cidade de quem liga. */
+    var callerInfoDeclined: Boolean
+        get() = stored.getBoolean(CALLER_INFO_DECLINED, false)
+        set(value) = stored.edit { putBoolean(CALLER_INFO_DECLINED, value) }
+
     /** Cópia para mostrar a escolha: o Android aplica o tema, mas não informa qual foi escolhido. */
     var theme: ThemeMode
         get() = ThemeMode.fromNightMode(stored.getInt(NIGHT_MODE, ThemeMode.System.nightMode))
@@ -101,6 +106,7 @@ class Preferences(context: Context) {
         const val RETURN_DAYS = "return_days"
         const val NOTIFY_BLOCKS = "notify_blocks"
         const val NOTIFY_PAUSE = "notify_pause"
+        const val CALLER_INFO_DECLINED = "caller_info_declined"
         const val NIGHT_MODE = "night_mode"
     }
 }

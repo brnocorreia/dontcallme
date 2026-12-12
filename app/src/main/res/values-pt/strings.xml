@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="home_title">Início</string>
     <string name="protection_active">Proteção ativa</string>
     <string name="protection_active_description">Só tocam ligações dos seus contatos, dos números liberados e retornos de ligações suas.</string>
@@ -46,6 +46,23 @@
     <string name="history_allow_number">Liberar %1$s</string>
     <string name="history_allowed">Liberado</string>
     <string name="history_allowed_message">%1$s vai tocar a partir de agora</string>
+    <string name="history_delete">Excluir</string>
+    <string name="history_deleted_message">Ligação excluída do histórico</string>
+
+    <!-- O número fica acima, em destaque, e nunca é zero. -->
+    <plurals name="call_count" tools:ignore="ImpliedQuantity">
+        <item quantity="one">ligação em 90 dias</item>
+        <item quantity="many">ligações em 90 dias</item>
+        <item quantity="other">ligações em 90 dias</item>
+    </plurals>
+    <string name="call_others">Outras ligações deste número</string>
+    <string name="number_mobile">Celular</string>
+    <string name="number_landline">Telefone fixo</string>
+    <string name="number_toll_free">Ligação gratuita</string>
+    <string name="number_telemarketing">Telemarketing</string>
+    <string name="number_foreign">Número internacional</string>
+    <string name="call_verification_passed">Número confirmado pela operadora</string>
+    <string name="call_verification_failed">O número pode ser falso</string>
 
     <string name="tile_label">Bloqueio</string>
     <string name="tile_active">Ativo</string>
@@ -90,6 +107,8 @@
     <string name="notify_blocks_description">Em silêncio, sem tocar nem vibrar.</string>
     <string name="notify_pause_title">Mostrar a pausa nas notificações</string>
     <string name="notify_pause_description">Em silêncio, com o tempo restante e um botão para encerrar a pausa.</string>
+    <string name="caller_info_title">Mostrar nome e cidade de quem liga</string>
+    <string name="caller_info_description">Quando disponíveis. No registro de chamadas do Android, o app lê só as ligações que ele bloqueou.</string>
     <string name="widget_title">Widget</string>
     <string name="widget_description">Mostra se o bloqueio está ativo, com um botão para pausar ou encerrar a pausa.</string>
     <string name="widget_add">Adicionar à tela inicial</string>

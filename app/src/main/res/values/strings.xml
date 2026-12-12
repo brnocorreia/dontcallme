@@ -47,6 +47,21 @@
     <string name="history_allow_number">Allow %1$s</string>
     <string name="history_allowed">Allowed</string>
     <string name="history_allowed_message">%1$s will ring from now on</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_deleted_message">Call deleted from history</string>
+
+    <plurals name="call_count">
+        <item quantity="one">call in 90 days</item>
+        <item quantity="other">calls in 90 days</item>
+    </plurals>
+    <string name="call_others">Other calls from this number</string>
+    <string name="number_mobile">Mobile</string>
+    <string name="number_landline">Landline</string>
+    <string name="number_toll_free">Toll-free number</string>
+    <string name="number_telemarketing">Telemarketing</string>
+    <string name="number_foreign">International number</string>
+    <string name="call_verification_passed">Number confirmed by the carrier</string>
+    <string name="call_verification_failed">The number may be spoofed</string>
 
     <string name="tile_label">Call blocking</string>
     <string name="tile_active">On</string>
@@ -91,6 +106,8 @@
     <string name="notify_blocks_description">Silently, without sound or vibration.</string>
     <string name="notify_pause_title">Show while blocking is paused</string>
     <string name="notify_pause_description">Silent notification with the time left and a button to end the pause.</string>
+    <string name="caller_info_title">Show caller name and city</string>
+    <string name="caller_info_description">When available. The app reads only the calls it blocked from the Android call log.</string>
     <string name="widget_title">Widget</string>
     <string name="widget_description">Shows whether blocking is on, with a button to pause it or end the pause.</string>
     <string name="widget_add">Add to home screen</string>

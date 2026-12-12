@@ -108,6 +108,8 @@ fun DontCallMeApp(start: Screen) {
             }
         }
     }
+
+    history.opened?.let { BlockedCallSheet(it, history) }
 }
 
 @Composable

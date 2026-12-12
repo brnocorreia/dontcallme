@@ -68,6 +68,7 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
         .collectAsStateWithLifecycle(preferences.notifyBlocks)
     val notifyPause by remember(preferences) { preferences.observeNotifyPause() }
         .collectAsStateWithLifecycle(preferences.notifyPause)
+    val callerInfo = rememberCallerInfoAccess()
     val widgets = remember(context) { AppWidgetManager.getInstance(context) }
     val theme by remember(preferences) { preferences.observeTheme() }
         .collectAsStateWithLifecycle(preferences.theme)
@@ -139,6 +140,18 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 },
                 index = 1,
                 count = 2,
+            )
+            SwitchSetting(
+                title = stringResource(R.string.caller_info_title),
+                description = stringResource(R.string.caller_info_description),
+                checked = callerInfo.granted,
+                onCheckedChange = { checked ->
+                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    if (checked) callerInfo.request() else callerInfo.openAppSettings()
+                },
+                index = 0,
+                count = 1,
+                modifier = Modifier.padding(top = 24.dp),
             )
             // Remover é pela tela inicial: o Android não deixa o app fazer isso.
             if (widgets.isRequestPinAppWidgetSupported) {
