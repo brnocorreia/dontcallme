@@ -37,8 +37,8 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 1. Como usuário, quero que ligações de desconhecidos não toquem, para não ser interrompido.
 2. Como usuário, quero que meus contatos toquem sempre, sem cadastrar nada no app.
 3. Como usuário, quero que números ocultos também sejam bloqueados.
-4. Como usuário, quero que quem foi bloqueado continue ouvindo chamar, para não sinalizar que o número está ativo.
-5. Como usuário, quero poder trocar esse comportamento por recusar na hora, caso a linha fique ocupada.
+4. Como usuário, quero que a ligação bloqueada seja recusada na hora, para não receber aviso de chamada perdida.
+5. Como usuário, quero poder trocar esse comportamento por deixar tocando para quem liga, para não sinalizar que o número está ativo.
 6. Como usuário de dois chips, quero a mesma regra nos dois.
 
 ### Liberados
@@ -72,7 +72,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 
 - **Filtro de chamadas:** serviço de triagem oficial do Android, com o app no papel de "Identificador de chamadas e spam" ([ADR 0001](adr/0001-api-oficial-sem-root.md)).
 - **Contatos:** o app não pede acesso aos contatos ([ADR 0002](adr/0002-sem-permissao-de-contatos.md)).
-- **Modo padrão:** deixar tocando para quem liga ([ADR 0003](adr/0003-deixar-tocando-por-padrao.md)).
+- **Modo padrão:** recusar na hora ([ADR 0006](adr/0006-recusar-na-hora-por-padrao.md)).
 - **Decisão isolada:** uma função pura recebe número, liberados, pausa, ligações feitas, configurações e hora atual, e devolve "tocar" ou "bloquear" com o motivo. O serviço só junta os dados e aplica o resultado.
 - **Tempo de resposta:** o Android espera no máximo 5 segundos. Sem resposta, a ligação toca. A decisão usa só dados locais e responde antes de gravar o histórico.
 - **Normalização:** `+55`, `0055`, `0` com DDD e `0` com operadora e DDD equivalem ao mesmo número nacional. Prefixos como 0800, 0300, 0303, 0500 e 0900 mantêm o zero. Números curtos e de outros países não são alterados.
@@ -93,7 +93,7 @@ Sem testes automatizados por enquanto ([ADR 0004](adr/0004-sem-testes-automatiza
 Pontos que só o aparelho real confirma:
 
 - se o filtro da Samsung interfere no do app;
-- se a linha fica ocupada enquanto uma ligação bloqueada chama;
+- se a linha fica ocupada enquanto uma ligação bloqueada chama, no modo deixar tocando;
 - se ligações de números ocultos chegam ao app;
 - se o app é informado quando o usuário liga para 190, 192 ou 193.
 

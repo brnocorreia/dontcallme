@@ -6,6 +6,7 @@ Cada arquivo registra uma decisão, o contexto e as consequências. Decisões ac
 |---|---|---|
 | [0001](0001-api-oficial-sem-root.md) | Usar a API oficial de triagem, sem root | Aceita |
 | [0002](0002-sem-permissao-de-contatos.md) | Não pedir acesso aos contatos | Aceita |
-| [0003](0003-deixar-tocando-por-padrao.md) | Deixar tocando para quem liga, por padrão | Aceita |
+| [0003](0003-deixar-tocando-por-padrao.md) | Deixar tocando para quem liga, por padrão | Substituída pela 0006 |
 | [0004](0004-sem-testes-automatizados.md) | Adiar os testes automatizados | Aceita |
 | [0005](0005-sem-internet-e-instalacao-por-cabo.md) | Sem internet e com instalação por cabo | Aceita |
+| [0006](0006-recusar-na-hora-por-padrao.md) | Recusar a ligação na hora, por padrão | Aceita |

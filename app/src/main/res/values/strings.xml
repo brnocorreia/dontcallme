@@ -3,7 +3,12 @@
     <string name="app_name" translatable="false">Don\'t Call Me</string>
 
     <string name="home_title">Início</string>
-    <string name="home_empty">Nenhuma ligação bloqueada</string>
+    <string name="protection_active">Proteção ativa</string>
+    <string name="protection_active_description">Ligações de números que não estão nos seus contatos não tocam.</string>
+    <string name="protection_inactive">Proteção inativa</string>
+    <string name="protection_inactive_description">Para bloquear desconhecidos, o Don\'t Call Me precisa ser o app padrão de identificação de chamadas e spam.</string>
+    <string name="protection_activate">Ativar proteção</string>
+    <string name="protection_open_default_apps">Abrir apps padrão</string>
 
     <string name="allowed_title">Liberados</string>
     <string name="allowed_empty">Nenhum número liberado</string>

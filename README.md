@@ -57,12 +57,36 @@ O APK de release sai sem assinatura e só pode ser instalado depois de assinado.
 
 ### Simular ligações
 
-Com o emulador aberto, simule uma ligação recebida:
+Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
+
+1. Abra o app, toque em **Ativar proteção** e escolha o Don't Call Me. A tela Início passa a mostrar "Proteção ativa".
+2. Simule uma ligação recebida e consulte o estado do telefone:
+
+   ```sh
+   adb emu gsm call 11900000000
+   sleep 2
+   adb shell dumpsys telephony.registry | grep mCallState   # 0 = nada, 1 = tocando, 2 = em ligação
+   ```
+
+3. Se a ligação estiver tocando, encerre:
+
+   ```sh
+   adb emu gsm cancel 11900000000
+   ```
+
+| Situação | Resultado esperado |
+|---|---|
+| Número fora dos contatos, proteção ativa | `mCallState=0`, nada na tela e nenhum aviso de chamada perdida |
+| Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
+| Proteção inativa | `mCallState=1` e a chamada aparece |
+
+O estado pode passar por 1 por um instante, enquanto o Android consulta o app. Para ver a resposta do app à última ligação:
 
 ```sh
-adb emu gsm call 11900000000
-adb emu gsm cancel 11900000000
+adb shell dumpsys telecom | grep SCREENING_COMPLETED | tail -1   # Reject = bloqueada
 ```
+
+A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
 
 ## Privacidade
 

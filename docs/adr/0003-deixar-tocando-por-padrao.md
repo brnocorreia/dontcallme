@@ -1,6 +1,6 @@
 # 0003: Deixar tocando para quem liga, por padrão
 
-**Status:** aceita em 2026-12-11
+**Status:** substituída pela [0006](0006-recusar-na-hora-por-padrao.md) em 2026-12-11
 
 ## Contexto
 
