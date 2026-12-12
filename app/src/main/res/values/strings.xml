@@ -12,6 +12,7 @@
 
     <string name="alert_channel">Protection off</string>
     <string name="alert_description">Unknown callers can ring again. Tap to turn blocking back on.</string>
+    <string name="block_notification_text">Call blocked</string>
     <string name="protection_paused">Blocking paused</string>
     <string name="protection_paused_description">Every call rings, including unknown callers and hidden numbers.</string>
 
@@ -83,6 +84,8 @@
     <string name="return_seven_days">7 days</string>
     <string name="return_thirty_days">30 days</string>
     <string name="return_off">Off</string>
+    <string name="notify_blocks_title">Notify when a call is blocked</string>
+    <string name="notify_blocks_description">Silently, without sound or vibration.</string>
     <string name="same_as_device">Same as device</string>
     <string name="theme_title">Theme</string>
     <string name="theme_light">Light</string>

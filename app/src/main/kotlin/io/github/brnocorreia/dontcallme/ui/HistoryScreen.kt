@@ -20,10 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.brnocorreia.dontcallme.BlockNotification
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.data.BlockedCall
 
@@ -36,6 +39,12 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     val calls = history.calls
+    val context = LocalContext.current
+    // Aqui estão todos os bloqueios, então as notificações deles já cumpriram o papel.
+    LifecycleResumeEffect(context) {
+        BlockNotification.cancelAll(context)
+        onPauseOrDispose {}
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(

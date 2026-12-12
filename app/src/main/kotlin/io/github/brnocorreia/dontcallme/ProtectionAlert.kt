@@ -28,7 +28,7 @@ object ProtectionAlert {
         manager.notify(
             NOTIFICATION_ID,
             Notification.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_call_block)
+                .setSmallIcon(R.drawable.ic_mascot)
                 .setContentTitle(context.getString(R.string.protection_inactive))
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))

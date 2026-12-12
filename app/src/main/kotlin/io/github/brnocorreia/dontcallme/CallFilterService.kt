@@ -34,7 +34,7 @@ class CallFilterService : CallScreeningService() {
                 val decision = screen(number)
                 respondToCall(callDetails, responseTo(decision))
                 // Daqui em diante, nada atrasa a ligação.
-                if (decision is CallDecision.Block) recordBlockedCall(number)
+                if (decision is CallDecision.Block) onBlocked(number)
             }
             deleteOldOutgoingCalls()
         }
@@ -56,21 +56,25 @@ class CallFilterService : CallScreeningService() {
             is CallDecision.Block -> rejectCall()
         }
 
-    /** O histórico é secundário: uma falha aqui não pode derrubar o filtro de chamadas. */
-    private suspend fun recordBlockedCall(number: String?) {
-        val now = Instant.now()
+    private suspend fun onBlocked(number: String?) {
         val call = BlockedCall(
             number = number?.let(::normalizeNumber)?.ifEmpty { null },
-            blockedAt = now.toEpochMilli(),
+            blockedAt = System.currentTimeMillis(),
         )
         // O Android pode encerrar o serviço antes de a gravação terminar.
         withContext(NonCancellable) {
-            try {
-                database.blockedCallDao().insert(call)
-                database.blockedCallDao().deleteExpired(now)
-            } catch (e: SQLException) {
-                Log.e(TAG, "Falha ao gravar o histórico", e)
-            }
+            record(call)
+            if (preferences.notifyBlocks) BlockNotification.show(this@CallFilterService, call)
+        }
+    }
+
+    /** O histórico é secundário: uma falha aqui não pode derrubar o filtro de chamadas. */
+    private suspend fun record(call: BlockedCall) {
+        try {
+            database.blockedCallDao().insert(call)
+            database.blockedCallDao().deleteExpired(Instant.ofEpochMilli(call.blockedAt))
+        } catch (e: SQLException) {
+            Log.e(TAG, "Falha ao gravar o histórico", e)
         }
     }
 
