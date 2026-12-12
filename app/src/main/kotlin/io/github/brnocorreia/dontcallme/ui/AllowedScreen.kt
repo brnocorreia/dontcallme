@@ -293,7 +293,7 @@ fun AllowedAvatar(pattern: AllowedPattern?, nickname: String?, modifier: Modifie
 }
 
 /** Primeira letra, sem cortar ao meio emojis e letras acentuadas. */
-private fun initial(nickname: String): String =
+fun initial(nickname: String): String =
     Regex("""\X""").find(nickname)?.value.orEmpty().uppercase()
 
 private val AllowedEntry.label: String get() = nickname ?: formatNumber(pattern)

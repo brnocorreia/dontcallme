@@ -46,6 +46,22 @@
     <string name="history_allow_number">Permitir %1$s</string>
     <string name="history_allowed">Permitido</string>
     <string name="history_allowed_message">%1$s sonará a partir de ahora</string>
+    <string name="history_delete">Eliminar</string>
+    <string name="history_deleted_message">Llamada eliminada del historial</string>
+
+    <plurals name="call_count">
+        <item quantity="one">llamada en 90 días</item>
+        <item quantity="many">llamadas en 90 días</item>
+        <item quantity="other">llamadas en 90 días</item>
+    </plurals>
+    <string name="call_others">Otras llamadas de este número</string>
+    <string name="number_mobile">Móvil</string>
+    <string name="number_landline">Teléfono fijo</string>
+    <string name="number_toll_free">Número gratuito</string>
+    <string name="number_telemarketing">Telemarketing</string>
+    <string name="number_foreign">Número internacional</string>
+    <string name="call_verification_passed">Número confirmado por el operador</string>
+    <string name="call_verification_failed">El número puede ser falso</string>
 
     <string name="tile_label">Bloqueo</string>
     <string name="tile_active">Activo</string>
@@ -90,6 +106,8 @@
     <string name="notify_blocks_description">En silencio, sin sonar ni vibrar.</string>
     <string name="notify_pause_title">Mostrar la pausa en las notificaciones</string>
     <string name="notify_pause_description">En silencio, con el tiempo restante y un botón para terminar la pausa.</string>
+    <string name="caller_info_title">Mostrar nombre y ciudad de quien llama</string>
+    <string name="caller_info_description">Cuando estén disponibles. Del registro de llamadas de Android, la app solo lee las que bloqueó.</string>
     <string name="widget_title">Widget</string>
     <string name="widget_description">Muestra si el bloqueo está activo, con un botón para pausarlo o terminar la pausa.</string>
     <string name="widget_add">Añadir a la pantalla de inicio</string>

@@ -99,6 +99,12 @@ adb shell input keyevent KEYCODE_ENDCALL
 
 A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
 
+O emulador não informa o nome nem a cidade de quem liga. Para simular, permita **Mostrar nome e cidade de quem liga**, bloqueie uma ligação, preencha o registro do Android e reabra o app:
+
+```sh
+adb shell "content update --uri content://call_log/calls --bind asserted_display_name:s:Empresa --bind geocoded_location:s:Salvador --where 'type=6'"
+```
+
 Para rodar a verificação diária na hora, sem esperar:
 
 ```sh

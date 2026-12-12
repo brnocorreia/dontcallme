@@ -3,6 +3,7 @@ package io.github.brnocorreia.dontcallme
 import android.database.SQLException
 import android.telecom.Call
 import android.telecom.CallScreeningService
+import android.telecom.Connection
 import android.util.Log
 import io.github.brnocorreia.dontcallme.data.AppDatabase
 import io.github.brnocorreia.dontcallme.data.BlockedCall
@@ -34,11 +35,18 @@ class CallFilterService : CallScreeningService() {
                 val decision = screen(number)
                 respondToCall(callDetails, responseTo(decision))
                 // Daqui em diante, nada atrasa a ligação.
-                if (decision is CallDecision.Block) onBlocked(number)
+                if (decision is CallDecision.Block) onBlocked(number, callDetails.verified())
             }
             deleteOldOutgoingCalls()
         }
     }
+
+    private fun Call.Details.verified(): Boolean? =
+        when (callerNumberVerificationStatus) {
+            Connection.VERIFICATION_STATUS_PASSED -> true
+            Connection.VERIFICATION_STATUS_FAILED -> false
+            else -> null
+        }
 
     private suspend fun screen(number: String?): CallDecision =
         decideCall(
@@ -56,27 +64,33 @@ class CallFilterService : CallScreeningService() {
             is CallDecision.Block -> rejectCall()
         }
 
-    private suspend fun onBlocked(number: String?) {
+    private suspend fun onBlocked(number: String?, verified: Boolean?) {
         val call = BlockedCall(
             number = number?.let(::normalizeNumber)?.ifEmpty { null },
             blockedAt = System.currentTimeMillis(),
+            verified = verified,
         )
         // O Android pode encerrar o serviço antes de a gravação terminar.
         withContext(NonCancellable) {
-            record(call)
+            val id = record(call)
             if (preferences.notifyBlocks) BlockNotification.show(this@CallFilterService, call)
+            if (id != null) {
+                CallerInfo.fill(this@CallFilterService, call.copy(id = id))
+                    ?.let { BlockNotification.update(this@CallFilterService, it) }
+            }
         }
     }
 
     /** O histórico é secundário: uma falha aqui não pode derrubar o filtro de chamadas. */
-    private suspend fun record(call: BlockedCall) {
+    private suspend fun record(call: BlockedCall): Long? =
         try {
-            database.blockedCallDao().insert(call)
+            val id = database.blockedCallDao().insert(call)
             database.blockedCallDao().deleteExpired(Instant.ofEpochMilli(call.blockedAt))
+            id
         } catch (e: SQLException) {
             Log.e(TAG, "Falha ao gravar o histórico", e)
+            null
         }
-    }
 
     private suspend fun onOutgoingCall(number: String?) {
         if (number.isNullOrBlank()) return
