@@ -1,0 +1,22 @@
+# Build
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Máquina e IDE
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Nunca publicar: chaves, backups da lista e logs do aparelho
+*.jks
+*.keystore
+keystore.properties
+*.dontcallme.json
+*.log

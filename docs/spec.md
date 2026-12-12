@@ -1,0 +1,111 @@
+# Spec: Don't Call Me
+
+## Problema
+
+Recebo ligações de telemarketing o dia todo. O filtro do Android marca as chamadas como spam, mas o celular toca do mesmo jeito. Filtrar por prefixo não resolve: o 0303 deixou de ser obrigatório para telemarketing em 2025.
+
+## Solução
+
+Um app leve que bloqueia toda ligação de número que não está nos contatos, antes de o celular tocar. Para não perder ligações legítimas, há uma lista de liberados, uma pausa temporária e a liberação automática de números para os quais liguei há pouco tempo.
+
+## Vocabulário
+
+| Termo | Significado |
+|---|---|
+| **Desconhecido** | Número que não está nos contatos |
+| **Liberado** | Entrada da lista do usuário: número exato ou prefixo |
+| **Bloqueio** | O celular não toca nem mostra a chamada |
+| **Pausa** | Período com fim definido em que nada é bloqueado |
+| **Retorno** | Ligação recebida de um número para o qual liguei há pouco tempo |
+| **Proteção ativa** | O app é o filtro de chamadas padrão do Android |
+
+## Regra de decisão
+
+Avaliada nesta ordem. A primeira condição verdadeira deixa a ligação tocar:
+
+1. O número está nos contatos. Quem resolve é o Android, sem consultar o app.
+2. O número é 190, 192 ou 193.
+3. O número corresponde a um liberado.
+4. Há uma pausa em vigor.
+5. É um retorno dentro do prazo configurado.
+
+Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante uma pausa.
+
+## Histórias de usuário
+
+### Bloqueio
+1. Como usuário, quero que ligações de desconhecidos não toquem, para não ser interrompido.
+2. Como usuário, quero que meus contatos toquem sempre, sem cadastrar nada no app.
+3. Como usuário, quero que números ocultos também sejam bloqueados.
+4. Como usuário, quero que quem foi bloqueado continue ouvindo chamar, para não sinalizar que o número está ativo.
+5. Como usuário, quero poder trocar esse comportamento por recusar na hora, caso a linha fique ocupada.
+6. Como usuário de dois chips, quero a mesma regra nos dois.
+
+### Liberados
+7. Como usuário, quero liberar um número exato, para receber ligações dele sem salvá-lo nos contatos.
+8. Como usuário, quero liberar um prefixo, para aceitar todos os ramais de uma empresa.
+9. Como usuário, quero dar um apelido a um liberado, para lembrar de quem é.
+10. Como usuário, quero editar e remover liberados.
+11. Como usuário, quero digitar o número em qualquer formato usual e ele funcionar.
+12. Como usuário, quero exportar e importar a lista por arquivo, para não perdê-la ao trocar de aparelho.
+
+### Pausa
+13. Como usuário, quero pausar por 1 hora com um toque nas Configurações Rápidas, para quando espero um entregador.
+14. Como usuário, quero escolher no app entre 30 min, 1 h, 4 h e até o fim do dia.
+15. Como usuário, quero que o bloqueio volte sozinho ao fim da pausa.
+16. Como usuário, quero encerrar a pausa antes da hora.
+
+### Retorno e emergência
+17. Como usuário, quero que números para os quais liguei possam me retornar.
+18. Como usuário, quero configurar esse prazo (1, 7 ou 30 dias) ou desligar o recurso.
+19. Como usuário, quero que 190, 192 e 193 nunca sejam bloqueados.
+20. Como usuário, quero que ligar para 190, 192 ou 193 pause o bloqueio por 2 horas, porque o retorno pode vir de outro número.
+
+### Acompanhamento
+21. Como usuário, quero ver o histórico do que foi bloqueado nos últimos 90 dias.
+22. Como usuário, quero liberar um número do histórico com um toque.
+23. Como usuário, quero uma notificação silenciosa a cada bloqueio, com opção de desligar.
+24. Como usuário, quero ver na tela inicial se a proteção está ativa.
+25. Como usuário, quero ser avisado se a proteção deixar de funcionar, e reativá-la com um toque.
+
+## Decisões de implementação
+
+- **Filtro de chamadas:** serviço de triagem oficial do Android, com o app no papel de "Identificador de chamadas e spam" ([ADR 0001](adr/0001-api-oficial-sem-root.md)).
+- **Contatos:** o app não pede acesso aos contatos ([ADR 0002](adr/0002-sem-permissao-de-contatos.md)).
+- **Modo padrão:** deixar tocando para quem liga ([ADR 0003](adr/0003-deixar-tocando-por-padrao.md)).
+- **Decisão isolada:** uma função pura recebe número, liberados, pausa, ligações feitas, configurações e hora atual, e devolve "tocar" ou "bloquear" com o motivo. O serviço só junta os dados e aplica o resultado.
+- **Tempo de resposta:** o Android espera no máximo 5 segundos. Sem resposta, a ligação toca. A decisão usa só dados locais e responde antes de gravar o histórico.
+- **Normalização:** `+55`, `0055`, `0` com DDD e `0` com operadora e DDD equivalem ao mesmo número nacional. Prefixos como 0800, 0300, 0303, 0500 e 0900 mantêm o zero. Números curtos e de outros países não são alterados.
+- **Prefixos:** escritos com `*` no fim, por exemplo `113003*`. O `*` sozinho não é aceito.
+- **Ligações feitas:** o Android informa o app quando o usuário liga para um desconhecido. O app grava número e hora, e apaga os registros com mais de 30 dias.
+- **Pausa:** guardada como hora de término, sem tarefa agendada para religar. Se duas pausas coincidirem, vale a que termina mais tarde.
+- **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. É o único trabalho periódico do app.
+- **Importação:** soma à lista atual, sem apagar nem duplicar entradas.
+- **Interface:** Jetpack Compose, em português, com tema claro e escuro do sistema. Três telas: Início (estado, pausa e histórico), Liberados e Configurações.
+- **Armazenamento:** banco local para liberados, histórico e ligações feitas; preferências locais para configurações e pausa. O backup automático do Android fica desligado.
+- **Permissões:** somente notificações. Sem permissão de internet.
+- **Versões:** do Android 14 (API 34) em diante, compilando para o Android 16 (API 36).
+
+## Validação
+
+Sem testes automatizados por enquanto ([ADR 0004](adr/0004-sem-testes-automatizados.md)). Cada ticket é verificado manualmente no emulador, com ligações simuladas. A validação no S23 FE acontece ao final.
+
+Pontos que só o aparelho real confirma:
+
+- se o filtro da Samsung interfere no do app;
+- se a linha fica ocupada enquanto uma ligação bloqueada chama;
+- se ligações de números ocultos chegam ao app;
+- se o app é informado quando o usuário liga para 190, 192 ou 193.
+
+Números de emergência **nunca** devem ser discados como teste.
+
+## Fora do escopo
+
+- Ligações do WhatsApp e de outros apps de mensagem.
+- SMS.
+- Regras por chip ou por horário.
+- Listas públicas de spam e identificação de quem liga.
+- Liberar quem insiste em ligar: discadores automáticos fazem isso.
+- Tratar de forma especial chamadas com "Origem Verificada": telemarketing também pode ter o selo.
+- Esconder as ligações bloqueadas do histórico do telefone, o que o Android não permite a apps comuns.
+- Publicação na Play Store.
