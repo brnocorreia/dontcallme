@@ -20,6 +20,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** O filtro e o idioma podem ter mudado desde a última vez. */
+    override fun onResume() {
+        super.onResume()
+        PauseControl.checkProtection(this)
+    }
+
     companion object {
         const val ACTION_OPEN_HISTORY = "io.github.brnocorreia.dontcallme.OPEN_HISTORY"
     }

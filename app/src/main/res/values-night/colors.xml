@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#FF0D1410</color>
+    <color name="hero_asleep_container">#FF113426</color>
+    <color name="hero_asleep_content">#FFE9F7EC</color>
+    <color name="hero_asleep_mascot">#FFB9F2A1</color>
+    <color name="hero_asleep_ink">#FF0B2A1E</color>
+    <color name="hero_awake_container">#FF453200</color>
+    <color name="hero_awake_content">#FFFFECC4</color>
+    <color name="hero_awake_mascot">#FFFFC84F</color>
+    <color name="hero_awake_ink">#FF3A2900</color>
+    <color name="hero_alarmed_container">#FF571811</color>
+    <color name="hero_alarmed_content">#FFFFE2DC</color>
+    <color name="hero_alarmed_mascot">#FFFF8A76</color>
+    <color name="hero_alarmed_ink">#FF3B0603</color>
 </resources>

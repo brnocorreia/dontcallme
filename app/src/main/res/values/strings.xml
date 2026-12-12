@@ -28,6 +28,7 @@
     <string name="pause_remaining_minutes">%1$d min</string>
     <string name="pause_remaining_hours">%1$d h %2$02d min</string>
     <string name="pause_end">End pause</string>
+    <string name="pause_for_one_hour">Pause 1 h</string>
 
     <string name="history_tab">History</string>
     <string name="history_title">Blocked calls</string>
@@ -87,6 +88,11 @@
     <string name="return_off">Off</string>
     <string name="notify_blocks_title">Notify when a call is blocked</string>
     <string name="notify_blocks_description">Silently, without sound or vibration.</string>
+    <string name="notify_pause_title">Show while blocking is paused</string>
+    <string name="notify_pause_description">Silent notification with the time left and a button to end the pause.</string>
+    <string name="widget_title">Widget</string>
+    <string name="widget_description">Shows whether blocking is on, with a button to pause it or end the pause.</string>
+    <string name="widget_add">Add to home screen</string>
     <string name="same_as_device">Same as device</string>
     <string name="theme_title">Theme</string>
     <string name="theme_light">Light</string>

@@ -26,6 +26,7 @@
     <string name="pause_remaining_minutes">%1$d min</string>
     <string name="pause_remaining_hours">%1$d h %2$02d min</string>
     <string name="pause_end">Encerrar pausa</string>
+    <string name="pause_for_one_hour">Pausar 1 h</string>
 
     <string name="history_tab">Histórico</string>
     <string name="history_title">Ligações bloqueadas</string>
@@ -86,6 +87,11 @@
     <string name="return_off">Desligado</string>
     <string name="notify_blocks_title">Notificar cada bloqueio</string>
     <string name="notify_blocks_description">Em silêncio, sem tocar nem vibrar.</string>
+    <string name="notify_pause_title">Mostrar a pausa nas notificações</string>
+    <string name="notify_pause_description">Em silêncio, com o tempo restante e um botão para encerrar a pausa.</string>
+    <string name="widget_title">Widget</string>
+    <string name="widget_description">Mostra se o bloqueio está ativo, com um botão para pausar ou encerrar a pausa.</string>
+    <string name="widget_add">Adicionar à tela inicial</string>
     <string name="same_as_device">Igual ao do aparelho</string>
     <string name="theme_title">Tema</string>
     <string name="theme_light">Claro</string>
