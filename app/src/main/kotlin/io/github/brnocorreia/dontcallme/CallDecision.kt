@@ -1,11 +1,13 @@
 package io.github.brnocorreia.dontcallme
 
+import java.time.Instant
+
 sealed interface CallDecision {
     data class Allow(val reason: AllowReason) : CallDecision
     data class Block(val reason: BlockReason) : CallDecision
 }
 
-enum class AllowReason { AllowedNumber }
+enum class AllowReason { AllowedNumber, Paused }
 
 enum class BlockReason { UnknownNumber, HiddenNumber }
 
@@ -14,13 +16,18 @@ enum class BlockReason { UnknownNumber, HiddenNumber }
  *
  * Contatos não chegam aqui: o Android os deixa tocar sem consultar o app (ADR 0002).
  */
-fun decideCall(number: String?, allowed: List<AllowedPattern>): CallDecision {
-    if (number.isNullOrBlank()) return CallDecision.Block(BlockReason.HiddenNumber)
-
-    val normalized = normalizeNumber(number)
-    return if (allowed.any { it.matches(normalized) }) {
-        CallDecision.Allow(AllowReason.AllowedNumber)
-    } else {
-        CallDecision.Block(BlockReason.UnknownNumber)
+fun decideCall(
+    number: String?,
+    allowed: List<AllowedPattern>,
+    pausedUntil: Instant?,
+    now: Instant,
+): CallDecision {
+    val normalized = number?.takeUnless { it.isBlank() }?.let(::normalizeNumber)
+    return when {
+        normalized != null && allowed.any { it.matches(normalized) } ->
+            CallDecision.Allow(AllowReason.AllowedNumber)
+        isPaused(pausedUntil, now) -> CallDecision.Allow(AllowReason.Paused)
+        normalized == null -> CallDecision.Block(BlockReason.HiddenNumber)
+        else -> CallDecision.Block(BlockReason.UnknownNumber)
     }
 }

@@ -10,6 +10,21 @@
     <string name="protection_activate">Ativar proteção</string>
     <string name="protection_open_default_apps">Abrir apps padrão</string>
 
+    <string name="protection_paused">Bloqueio pausado</string>
+    <string name="protection_paused_description">Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
+
+    <string name="pause_title">Pausar o bloqueio</string>
+    <string name="pause_thirty_minutes">30 min</string>
+    <string name="pause_one_hour">1 h</string>
+    <string name="pause_four_hours">4 h</string>
+    <string name="pause_end_of_day">Até o fim do dia</string>
+    <string name="pause_ends_at">O bloqueio volta às %1$s</string>
+    <string name="pause_end">Encerrar pausa</string>
+
+    <string name="tile_label">Bloqueio</string>
+    <string name="tile_active">Ativo</string>
+    <string name="tile_paused">Pausado até %1$s</string>
+
     <string name="allowed_title">Liberados</string>
     <string name="allowed_empty">Nenhum número liberado</string>
     <string name="allowed_add">Adicionar liberado</string>

@@ -29,20 +29,29 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.brnocorreia.dontcallme.R
+import io.github.brnocorreia.dontcallme.data.Preferences
+import io.github.brnocorreia.dontcallme.isPaused
+import io.github.brnocorreia.dontcallme.isProtectionActive
+import java.time.Instant
+import java.time.ZonedDateTime
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val roleManager = remember(context) { context.getSystemService(RoleManager::class.java) }
-    var active by remember {
-        mutableStateOf(roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING))
-    }
+    val preferences = remember(context) { Preferences(context) }
+    var active by remember { mutableStateOf(isProtectionActive(context)) }
+    val pausedUntil by remember(preferences) { preferences.activePause }
+        .collectAsStateWithLifecycle(
+            preferences.pausedUntil?.takeIf { isPaused(it, Instant.now()) },
+        )
     var requestDenied by rememberSaveable { mutableStateOf(false) }
 
     // O filtro pode ser trocado fora do app, então o estado é relido a cada volta.
-    LifecycleResumeEffect(roleManager) {
-        active = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    LifecycleResumeEffect(context) {
+        active = isProtectionActive(context)
         onPauseOrDispose {}
     }
 
@@ -50,55 +59,74 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         requestDenied = result.resultCode != Activity.RESULT_OK
     }
 
-    ProtectionStatus(
-        active = active,
-        showDefaultApps = requestDenied,
-        onActivate = {
-            requestRole.launch(
-                roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING),
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ProtectionStatus(
+            active = active,
+            paused = pausedUntil != null,
+            showDefaultApps = requestDenied,
+            onActivate = {
+                requestRole.launch(
+                    roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING),
+                )
+            },
+            onOpenDefaultApps = {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+            },
+        )
+        // Sem proteção, tudo já toca e não há o que pausar.
+        if (active) {
+            PauseSection(
+                pausedUntil = pausedUntil,
+                onPause = { preferences.pauseUntil(it.endFrom(ZonedDateTime.now())) },
+                onEndPause = preferences::endPause,
             )
-        },
-        onOpenDefaultApps = {
-            context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-        },
-        modifier = modifier,
-    )
+        }
+    }
 }
 
 @Composable
 private fun ProtectionStatus(
     active: Boolean,
+    paused: Boolean,
     showDefaultApps: Boolean,
     onActivate: () -> Unit,
     onOpenDefaultApps: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(
-                if (active) R.string.protection_active else R.string.protection_inactive,
+                when {
+                    !active -> R.string.protection_inactive
+                    paused -> R.string.protection_paused
+                    else -> R.string.protection_active
+                },
             ),
             style = MaterialTheme.typography.headlineSmall,
-            color = if (active) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.error
+            color = when {
+                !active -> MaterialTheme.colorScheme.error
+                paused -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.primary
             },
             textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(
-                if (active) {
-                    R.string.protection_active_description
-                } else {
-                    R.string.protection_inactive_description
+                when {
+                    !active -> R.string.protection_inactive_description
+                    paused -> R.string.protection_paused_description
+                    else -> R.string.protection_active_description
                 },
             ),
             style = MaterialTheme.typography.bodyLarge,
