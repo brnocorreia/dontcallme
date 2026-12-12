@@ -61,10 +61,11 @@
     <string name="allowed_remove">Quitar %1$s</string>
     <string name="allowed_removed_message">%1$s ya no está en la lista</string>
     <string name="allowed_number">Número o prefijo</string>
-    <string name="allowed_number_hint">Con código de área. Para permitir un prefijo, termina con *, como en 113003*</string>
+    <string name="allowed_number_hint">Con código de área. Prefijos con * al final: 113003*</string>
     <string name="allowed_preview_number">Sonará: %1$s</string>
     <string name="allowed_preview_prefix">Sonará todo número que empiece por %1$s</string>
     <string name="allowed_nickname">Apodo (opcional)</string>
+    <string name="allowed_nickname_example">Ej.: escuela, médico</string>
     <string name="allowed_error_empty">Escribe un número o prefijo.</string>
     <string name="allowed_error_characters">Usa solo números, + al inicio y * al final.</string>
     <string name="allowed_error_prefix_empty">Escribe al menos un número antes del *.</string>

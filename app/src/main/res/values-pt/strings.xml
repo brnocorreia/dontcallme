@@ -61,10 +61,11 @@
     <string name="allowed_remove">Remover %1$s</string>
     <string name="allowed_removed_message">%1$s saiu da lista</string>
     <string name="allowed_number">Número ou prefixo</string>
-    <string name="allowed_number_hint">Com DDD. Para liberar um prefixo, termine com *, como em 113003*</string>
+    <string name="allowed_number_hint">Com DDD. Prefixos terminam com *, como 113003*</string>
     <string name="allowed_preview_number">Vai tocar: %1$s</string>
     <string name="allowed_preview_prefix">Vai tocar todo número que começa com %1$s</string>
     <string name="allowed_nickname">Apelido (opcional)</string>
+    <string name="allowed_nickname_example">Ex.: escola, médico</string>
     <string name="allowed_error_empty">Digite um número ou prefixo.</string>
     <string name="allowed_error_characters">Use só números, + no início e * no fim.</string>
     <string name="allowed_error_prefix_empty">Digite ao menos um número antes do *.</string>
