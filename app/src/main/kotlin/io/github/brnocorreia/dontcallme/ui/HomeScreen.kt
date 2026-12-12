@@ -1,10 +1,12 @@
 package io.github.brnocorreia.dontcallme.ui
 
+import android.Manifest
 import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.brnocorreia.dontcallme.ProtectionAlert
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.data.Preferences
 import io.github.brnocorreia.dontcallme.isPaused
@@ -52,12 +58,22 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     // O filtro pode ser trocado fora do app, então o estado é relido a cada volta.
     LifecycleResumeEffect(context) {
         active = isProtectionActive(context)
+        if (active) ProtectionAlert.cancel(context)
         onPauseOrDispose {}
     }
 
     val requestRole = rememberLauncherForActivityResult(StartActivityForResult()) { result ->
         requestDenied = result.resultCode != Activity.RESULT_OK
     }
+
+    fun activate() {
+        requestRole.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+    }
+
+    // O Android concede as notificações junto com o papel de filtro e as retira quando o app o
+    // perde, justo na hora do aviso. Só continuam se o usuário as permitir antes de ativar.
+    // Se ele recusar, a ativação segue igual.
+    val requestNotifications = rememberLauncherForActivityResult(RequestPermission()) { activate() }
 
     Column(
         modifier = modifier
@@ -67,21 +83,19 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ProtectionStatus(
-            active = active,
-            paused = pausedUntil != null,
-            showDefaultApps = requestDenied,
-            onActivate = {
-                requestRole.launch(
-                    roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING),
-                )
-            },
-            onOpenDefaultApps = {
-                context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-            },
-        )
         // Sem proteção, tudo já toca e não há o que pausar.
-        if (active) {
+        if (!active) {
+            InactiveProtection(
+                showDefaultApps = requestDenied,
+                onActivate = {
+                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                },
+                onOpenDefaultApps = {
+                    context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                },
+            )
+        } else {
+            ActiveProtection(paused = pausedUntil != null)
             PauseSection(
                 pausedUntil = pausedUntil,
                 onPause = { preferences.pauseUntil(it.endFrom(ZonedDateTime.now())) },
@@ -92,52 +106,82 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ProtectionStatus(
-    active: Boolean,
-    paused: Boolean,
-    showDefaultApps: Boolean,
-    onActivate: () -> Unit,
-    onOpenDefaultApps: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ActiveProtection(paused: Boolean) {
     Column(
-        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(
-                when {
-                    !active -> R.string.protection_inactive
-                    paused -> R.string.protection_paused
-                    else -> R.string.protection_active
-                },
+                if (paused) R.string.protection_paused else R.string.protection_active,
             ),
             style = MaterialTheme.typography.headlineSmall,
-            color = when {
-                !active -> MaterialTheme.colorScheme.error
-                paused -> MaterialTheme.colorScheme.tertiary
-                else -> MaterialTheme.colorScheme.primary
+            color = if (paused) {
+                MaterialTheme.colorScheme.tertiary
+            } else {
+                MaterialTheme.colorScheme.primary
             },
             textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(
-                when {
-                    !active -> R.string.protection_inactive_description
-                    paused -> R.string.protection_paused_description
-                    else -> R.string.protection_active_description
+                if (paused) {
+                    R.string.protection_paused_description
+                } else {
+                    R.string.protection_active_description
                 },
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (!active) {
-            Button(onClick = onActivate) { Text(stringResource(R.string.protection_activate)) }
+    }
+}
+
+@Composable
+private fun InactiveProtection(
+    showDefaultApps: Boolean,
+    onActivate: () -> Unit,
+    onOpenDefaultApps: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(R.string.protection_inactive),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.protection_inactive_description),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Button(
+                onClick = onActivate,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Text(stringResource(R.string.protection_activate))
+            }
             // Depois de recusas repetidas, o Android deixa de mostrar o pedido.
             if (showDefaultApps) {
-                TextButton(onClick = onOpenDefaultApps) {
+                TextButton(
+                    onClick = onOpenDefaultApps,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
                     Text(stringResource(R.string.protection_open_default_apps))
                 }
             }

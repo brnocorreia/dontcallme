@@ -83,7 +83,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Importação:** soma à lista atual, sem apagar nem duplicar entradas.
 - **Interface:** Jetpack Compose, em português, com tema claro e escuro do sistema. Três telas: Início (estado, pausa e histórico), Liberados e Configurações.
 - **Armazenamento:** banco local para liberados, histórico e ligações feitas; preferências locais para configurações e pausa. O backup automático do Android fica desligado.
-- **Permissões:** somente notificações. Sem permissão de internet.
+- **Permissões:** notificações, pedida ao usuário antes de ativar a proteção, porque o Android retira a que ele mesmo concede ao filtro quando o app perde esse papel, e aviso de aparelho reiniciado, que o Android concede sozinho e mantém a verificação diária. Sem permissão de internet.
 - **Versões:** do Android 14 (API 34) em diante, compilando com a API 37 e seguindo as regras de comportamento do Android 16 (`targetSdk` 36).
 
 ## Validação
