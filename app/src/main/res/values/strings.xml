@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Don\'t Call Me</string>
+
+    <string name="home_title">Início</string>
+    <string name="home_empty">Nenhuma ligação bloqueada</string>
+
+    <string name="allowed_title">Liberados</string>
+    <string name="allowed_empty">Nenhum número liberado</string>
+
+    <string name="settings_title">Configurações</string>
+    <string name="settings_empty">Nenhuma configuração disponível</string>
+</resources>
