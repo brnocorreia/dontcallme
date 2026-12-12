@@ -24,7 +24,9 @@ import kotlinx.coroutines.launch
  * Rolar para baixo recolhe o topo antes de mover a lista. Ele só abre de novo com a lista no começo.
  */
 class HeroState(initialOffset: Float, private val scope: CoroutineScope) {
-    private var stored by mutableFloatStateOf(initialOffset)
+    /** Infinito quando minimizado, para continuar assim se o estado novo tiver outra altura. */
+    var stored by mutableFloatStateOf(initialOffset)
+        private set
     private var settling: Job? = null
 
     /** Os dois são medidos no layout. */
@@ -40,15 +42,19 @@ class HeroState(initialOffset: Float, private val scope: CoroutineScope) {
 
     private fun moveBy(delta: Float): Float {
         val before = offset
-        stored = (before + delta).coerceIn(0f, range)
-        return stored - before
+        store(before + delta)
+        return offset - before
+    }
+
+    private fun store(value: Float) {
+        stored = if (range > 0f && value >= range) Float.POSITIVE_INFINITY else value.coerceAtLeast(0f)
     }
 
     private fun settle(target: Float) {
         settling?.cancel()
         settling = scope.launch {
             animate(offset, target, animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) { value, _ ->
-                stored = value
+                store(value)
             }
         }
     }
@@ -73,5 +79,5 @@ class HeroState(initialOffset: Float, private val scope: CoroutineScope) {
 @Composable
 fun rememberHeroState(): HeroState {
     val scope = rememberCoroutineScope()
-    return rememberSaveable(saver = Saver({ it.offset }, { HeroState(it, scope) })) { HeroState(0f, scope) }
+    return rememberSaveable(saver = Saver({ it.stored }, { HeroState(it, scope) })) { HeroState(0f, scope) }
 }
