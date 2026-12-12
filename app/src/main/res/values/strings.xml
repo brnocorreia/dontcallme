@@ -4,7 +4,7 @@
 
     <string name="home_title">Início</string>
     <string name="protection_active">Proteção ativa</string>
-    <string name="protection_active_description">Só tocam ligações dos seus contatos e dos números liberados.</string>
+    <string name="protection_active_description">Só tocam ligações dos seus contatos, dos números liberados e retornos de ligações suas.</string>
     <string name="protection_inactive">Proteção inativa</string>
     <string name="protection_inactive_description">Para bloquear desconhecidos, o Don\'t Call Me precisa ser o app padrão de identificação de chamadas e spam.</string>
     <string name="protection_activate">Ativar proteção</string>
@@ -48,5 +48,10 @@
     <string name="cancel">Cancelar</string>
 
     <string name="settings_title">Configurações</string>
-    <string name="settings_empty">Nenhuma configuração disponível</string>
+    <string name="return_title">Retorno de ligações</string>
+    <string name="return_description">Números para os quais você ligou podem retornar sem bloqueio durante este prazo.</string>
+    <string name="return_one_day">1 dia</string>
+    <string name="return_seven_days">7 dias</string>
+    <string name="return_thirty_days">30 dias</string>
+    <string name="return_off">Desligado</string>
 </resources>

@@ -80,12 +80,20 @@ Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
 | Número em Liberados, exato ou por prefixo | `mCallState=1` e a chamada aparece |
 | Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
 | Bloqueio pausado | `mCallState=1` e a chamada aparece |
+| Retorno de um número discado dentro do prazo | `mCallState=1` e a chamada aparece |
 | Proteção inativa | `mCallState=1` e a chamada aparece |
 
 O estado pode passar por 1 por um instante, enquanto o Android consulta o app. Para ver a resposta do app à última ligação:
 
 ```sh
 adb shell dumpsys telecom | grep SCREENING_COMPLETED | tail -1   # Reject = bloqueada
+```
+
+Para simular uma ligação feita, use um número com DDD e sem `+55`, que o emulador não completa:
+
+```sh
+adb shell am start -a android.intent.action.CALL -d tel:11900000000
+adb shell input keyevent KEYCODE_ENDCALL
 ```
 
 A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
