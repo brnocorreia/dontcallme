@@ -109,7 +109,12 @@
     <string name="caller_info_title">Mostrar nombre y ciudad de quien llama</string>
     <string name="caller_info_description">Cuando estén disponibles. Del registro de llamadas de Android, la app solo lee las que bloqueó.</string>
     <string name="widget_title">Widget</string>
-    <string name="widget_description">Muestra si el bloqueo está activo, con un botón para pausarlo o terminar la pausa.</string>
+    <string name="widget_description">Muestra si el bloqueo está activo y cuántas llamadas se bloquearon en las últimas 24 horas, con un botón para pausarlo o terminar la pausa.</string>
+    <plurals name="widget_blocks">
+        <item quantity="one">%1$d llamada bloqueada en las últimas 24h</item>
+        <item quantity="many">%1$d llamadas bloqueadas en las últimas 24h</item>
+        <item quantity="other">%1$d llamadas bloqueadas en las últimas 24h</item>
+    </plurals>
     <string name="widget_add">Añadir a la pantalla de inicio</string>
     <string name="same_as_device">Igual que el dispositivo</string>
     <string name="theme_title">Tema</string>

@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.brnocorreia.dontcallme.AllowedPattern
 import io.github.brnocorreia.dontcallme.CallerInfo
+import io.github.brnocorreia.dontcallme.PauseWidget
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.areaCode
 import io.github.brnocorreia.dontcallme.data.AllowedEntry
@@ -113,9 +114,13 @@ fun rememberBlockHistory(undo: UndoSnackbar): BlockHistory {
         undo.launch {
             val dao = database.blockedCallDao()
             dao.delete(call)
+            PauseWidget.update(context)
             Undoable(
                 message = resources.getString(R.string.history_deleted_message),
-                undo = { dao.insert(call) },
+                undo = {
+                    dao.insert(call)
+                    PauseWidget.update(context)
+                },
             )
         }
     }
