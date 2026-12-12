@@ -98,6 +98,12 @@ adb shell input keyevent KEYCODE_ENDCALL
 
 A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
 
+Para rodar a verificação diária na hora, sem esperar:
+
+```sh
+adb shell cmd jobscheduler run -f io.github.brnocorreia.dontcallme 1
+```
+
 Para adicionar o botão de pausa às Configurações Rápidas sem arrastá-lo:
 
 ```sh

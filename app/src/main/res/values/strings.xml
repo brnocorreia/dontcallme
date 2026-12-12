@@ -10,6 +10,8 @@
     <string name="protection_activate">Ativar proteção</string>
     <string name="protection_open_default_apps">Abrir apps padrão</string>
 
+    <string name="alert_channel">Proteção inativa</string>
+    <string name="alert_description">Desconhecidos voltaram a tocar. Toque para reativar o bloqueio.</string>
     <string name="protection_paused">Bloqueio pausado</string>
     <string name="protection_paused_description">Todas as ligações tocam, inclusive de desconhecidos e números ocultos.</string>
 
