@@ -101,9 +101,7 @@ class PauseWidget : AppWidgetProvider() {
             !protected -> null
             // Com a hora do fim, o texto não engana se o widget demorar a atualizar.
             pause != null -> context.getString(R.string.pause_ends_at, formatTime(context, pause.end))
-            blocks == null -> null
-            // À parte, porque em português o zero usaria o singular.
-            blocks == 0 -> context.getString(R.string.widget_no_blocks)
+            blocks == null || blocks == 0 -> null
             else -> context.resources.getQuantityString(R.plurals.widget_blocks, blocks, blocks)
         }
 
