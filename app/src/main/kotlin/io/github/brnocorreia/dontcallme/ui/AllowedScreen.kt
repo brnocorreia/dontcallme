@@ -233,19 +233,14 @@ private fun AllowedItem(
         backgroundContent = { SwipeBackground(willRemove) },
         onDismiss = { onRemove() },
     ) {
-        val prefix = AllowedPattern.fromStored(entry.pattern).isPrefix
+        val pattern = AllowedPattern.fromStored(entry.pattern)
         val number = formatNumber(entry.pattern)
-        val detail = if (prefix) stringResource(R.string.allowed_prefix, number) else number
+        val detail = if (pattern.isPrefix) stringResource(R.string.allowed_prefix, number) else number
         SegmentedListItem(
             onClick = onEdit,
             shapes = ListItemDefaults.segmentedShapes(index, count),
             colors = listItemColors(),
-            leadingContent = {
-                Avatar(
-                    seed = entry.pattern,
-                    label = entry.nickname?.let(::initial) ?: if (prefix) "*" else areaCode(entry.pattern),
-                )
-            },
+            leadingContent = { AllowedAvatar(pattern, entry.nickname) },
             supportingContent = entry.nickname?.let { { Text(detail) } },
             modifier = Modifier.semantics {
                 customActions = listOf(
@@ -280,6 +275,21 @@ private fun SwipeBackground(willRemove: Boolean) {
             Icon(painterResource(R.drawable.ic_delete), null, Modifier.size(24.dp))
         }
     }
+}
+
+/** Avatar de um liberado. [pattern] é nulo enquanto o número digitado não for válido. */
+@Composable
+fun AllowedAvatar(pattern: AllowedPattern?, nickname: String?, modifier: Modifier = Modifier) {
+    Avatar(
+        seed = pattern?.value.orEmpty(),
+        label = when {
+            nickname != null -> initial(nickname)
+            pattern == null -> "?"
+            pattern.isPrefix -> "*"
+            else -> areaCode(pattern.value)
+        },
+        modifier = modifier,
+    )
 }
 
 /** Primeira letra, sem cortar ao meio emojis e letras acentuadas. */

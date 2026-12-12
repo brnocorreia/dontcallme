@@ -40,7 +40,11 @@ private fun isSeparator(char: Char): Boolean =
 private val areaAndNumber = Regex("""([1-9]{2})(9\d{4}|[2-9]\d{3})(\d{4})""")
 private val serviceNumber = Regex("""(0\d{3})(\d{3})(\d{3,4})""")
 private val nationwideNumber = Regex("""([34]00\d)(\d{4})""")
-private val areaPrefix = Regex("""([1-9]{2})([2-9]\d*)""")
+
+// Os mesmos formatos, ainda incompletos.
+private val partialService = Regex("""0(?:[3589]00|303)\d{0,7}""")
+private val partialNationwide = Regex("""[34]00\d{0,5}""")
+private val partialAreaAndNumber = Regex("""[1-9]{2}[2-9]\d{0,8}""")
 
 /** DDD de um número brasileiro completo e normalizado, ou nulo. */
 fun areaCode(number: String): String? = areaAndNumber.matchEntire(number)?.groupValues?.get(1)
@@ -48,11 +52,43 @@ fun areaCode(number: String): String? = areaAndNumber.matchEntire(number)?.group
 /** Pontuação para exibir um número ou prefixo já normalizado. Sem formato conhecido, não muda nada. */
 fun formatNumber(number: String): String {
     if (number.endsWith('*')) {
-        val prefix = number.dropLast(1)
-        return areaPrefix.matchEntire(prefix)?.destructured?.let { (area, rest) -> "($area) $rest" } ?: prefix
+        val formatted = StringBuilder(number.dropLast(1))
+        numberSeparators(number).asReversed().forEach { (index, separator) -> formatted.insert(index, separator) }
+        return formatted.toString()
     }
     areaAndNumber.matchEntire(number)?.destructured?.let { (area, start, end) -> return "($area) $start-$end" }
     serviceNumber.matchEntire(number)?.destructured?.let { (code, start, end) -> return "$code $start $end" }
     nationwideNumber.matchEntire(number)?.destructured?.let { (start, end) -> return "$start-$end" }
     return number
+}
+
+/**
+ * Pontuação de um número ou prefixo ainda em digitação: o que inserir e em que posição de [number],
+ * em ordem. Vazio se não houver formato conhecido.
+ */
+fun numberSeparators(number: String): List<Pair<Int, String>> {
+    val digits = number.removeSuffix("*")
+    val isPrefix = digits.length < number.length
+    val separators = when {
+        partialService.matches(digits) -> listOf(4 to " ", 7 to " ")
+        partialNationwide.matches(digits) -> listOf(4 to "-")
+        // Com 3 dígitos, pode ser um número curto, como 188.
+        partialAreaAndNumber.matches(digits) && (isPrefix || digits.length > 3) ->
+            listOf(0 to "(", 2 to ") ", (if (digits[2] == '9') 7 else 6) to "-")
+        else -> emptyList()
+    }
+    return separators.filter { (index, _) -> index < digits.length }
+}
+
+/**
+ * Tira do texto digitado ou colado a pontuação, as letras e o código do Brasil.
+ *
+ * O `+` e o `*` ficam mesmo fora do lugar, para o erro aparecer ao salvar.
+ */
+fun cleanNumberInput(input: String): String {
+    val kept = input.filter { it in '0'..'9' || it == '+' || it == '*' }
+    val number = kept.removeSuffix("*")
+    val hasCountryCode =
+        number.startsWith("+55") || number.startsWith("0055") || countryCodeWithoutPlus.matches(number)
+    return if (hasCountryCode) normalizeNumber(number) + kept.drop(number.length) else kept
 }

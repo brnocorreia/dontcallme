@@ -62,10 +62,11 @@
     <string name="allowed_remove">Remove %1$s</string>
     <string name="allowed_removed_message">%1$s removed from the list</string>
     <string name="allowed_number">Number or prefix</string>
-    <string name="allowed_number_hint">Include the area code. To allow a prefix, end with *, as in 113003*</string>
+    <string name="allowed_number_hint">With area code. Prefixes end with *, like 113003*</string>
     <string name="allowed_preview_number">Will ring: %1$s</string>
     <string name="allowed_preview_prefix">Any number starting with %1$s will ring</string>
     <string name="allowed_nickname">Nickname (optional)</string>
+    <string name="allowed_nickname_example">E.g. school, doctor</string>
     <string name="allowed_error_empty">Enter a number or prefix.</string>
     <string name="allowed_error_characters">Use only digits, + at the start and * at the end.</string>
     <string name="allowed_error_prefix_empty">Enter at least one digit before the *.</string>
