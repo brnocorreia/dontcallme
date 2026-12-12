@@ -28,10 +28,10 @@ class PauseTileService : TileService() {
     }
 
     override fun onClick() {
-        if (isPaused(preferences.pausedUntil, Instant.now())) {
+        if (preferences.pause?.isActive(Instant.now()) == true) {
             preferences.endPause()
         } else {
-            preferences.pauseUntil(PauseOption.OneHour.endFrom(ZonedDateTime.now()))
+            preferences.startPause(Pause(PauseOption.OneHour.endFrom(ZonedDateTime.now())))
         }
     }
 
@@ -40,7 +40,7 @@ class PauseTileService : TileService() {
         super.onDestroy()
     }
 
-    private fun show(pausedUntil: Instant?) {
+    private fun show(pause: Pause?) {
         val tile = qsTile ?: return
         // O nome do manifesto segue o idioma do aparelho; este, o escolhido para o app.
         tile.label = getString(R.string.tile_label)
@@ -50,9 +50,9 @@ class PauseTileService : TileService() {
                 tile.state = Tile.STATE_UNAVAILABLE
                 tile.subtitle = getString(R.string.protection_inactive)
             }
-            pausedUntil != null -> {
+            pause != null -> {
                 tile.state = Tile.STATE_INACTIVE
-                tile.subtitle = getString(R.string.tile_paused, formatTime(this, pausedUntil))
+                tile.subtitle = getString(R.string.tile_paused, formatTime(this, pause.end))
             }
             else -> {
                 tile.state = Tile.STATE_ACTIVE

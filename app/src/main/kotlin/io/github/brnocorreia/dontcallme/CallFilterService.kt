@@ -29,7 +29,7 @@ class CallFilterService : CallScreeningService() {
         scope.launch {
             // O Android também informa as ligações feitas, que não dependem de resposta.
             if (callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) {
-                recordOutgoingCall(number)
+                onOutgoingCall(number)
             } else {
                 val decision = screen(number)
                 respondToCall(callDetails, responseTo(decision))
@@ -44,7 +44,7 @@ class CallFilterService : CallScreeningService() {
         decideCall(
             number = number,
             allowed = database.allowedDao().patterns().map(AllowedPattern::fromStored),
-            pausedUntil = preferences.pausedUntil,
+            pause = preferences.pause,
             outgoing = database.outgoingCallDao().all(),
             returnWindow = preferences.returnWindow,
             now = Instant.now(),
@@ -78,10 +78,20 @@ class CallFilterService : CallScreeningService() {
         }
     }
 
+    private suspend fun onOutgoingCall(number: String?) {
+        if (number.isNullOrBlank()) return
+        val normalized = normalizeNumber(number)
+        if (isEmergencyNumber(normalized)) {
+            preferences.startPause(Pause(Instant.now().plus(EMERGENCY_PAUSE), emergency = true))
+        } else {
+            recordOutgoingCall(normalized)
+        }
+    }
+
     /** Com o recurso desligado, nada é gravado. */
-    private suspend fun recordOutgoingCall(number: String?) {
-        if (number.isNullOrBlank() || preferences.returnWindow == ReturnWindow.Off) return
-        val call = OutgoingCall(normalizeNumber(number), System.currentTimeMillis())
+    private suspend fun recordOutgoingCall(number: String) {
+        if (preferences.returnWindow == ReturnWindow.Off) return
+        val call = OutgoingCall(number, System.currentTimeMillis())
         // O Android pode encerrar o serviço antes de a gravação terminar.
         withContext(NonCancellable) { database.outgoingCallDao().save(call) }
     }

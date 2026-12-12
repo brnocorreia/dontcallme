@@ -13,6 +13,7 @@
     <string name="block_notification_text">Llamada bloqueada</string>
     <string name="protection_paused">Bloqueo en pausa</string>
     <string name="protection_paused_description">Suenan todas las llamadas, incluso las de desconocidos y números ocultos.</string>
+    <string name="protection_paused_emergency">Llamaste a un número de emergencia. Suenan todas las llamadas, porque pueden devolverte la llamada desde otro número.</string>
 
     <string name="hero_expand">Mostrar opciones</string>
 

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.PauseOption
 import io.github.brnocorreia.dontcallme.R
 import java.time.Instant
@@ -150,7 +151,7 @@ private class HeroGeometry(density: Density, val statusBar: Int) {
 fun StatusHero(
     mood: Mood,
     state: HeroState,
-    pausedUntil: Instant?,
+    pause: Pause?,
     showDefaultApps: Boolean,
     onActivate: () -> Unit,
     onOpenDefaultApps: () -> Unit,
@@ -172,8 +173,8 @@ fun StatusHero(
     val changing = from != to
 
     // A pausa encerrada continua na tela até ser coberta.
-    var shownPause by remember { mutableStateOf(pausedUntil ?: Instant.now()) }
-    if (pausedUntil != null) shownPause = pausedUntil
+    var shownPause by remember { mutableStateOf(pause ?: Pause(Instant.now())) }
+    if (pause != null) shownPause = pause
 
     val density = LocalDensity.current
     val statusBar = WindowInsets.statusBars.getTop(density)
@@ -203,7 +204,7 @@ fun StatusHero(
                         val colors = heroColors(layer)
                         when (layer) {
                             Mood.Asleep -> PauseOptions(colors.content, onPause)
-                            Mood.Awake -> PauseCountdown(shownPause, colors, onEndPause)
+                            Mood.Awake -> PauseCountdown(shownPause.end, colors, onEndPause)
                             Mood.Alarmed -> Activation(showDefaultApps, colors, onActivate, onOpenDefaultApps)
                         }
                     }
@@ -254,14 +255,15 @@ private fun HeroLayer(
     mood: Mood,
     state: HeroState,
     geometry: HeroGeometry,
-    pausedUntil: Instant,
+    pause: Pause,
     modifier: Modifier,
     controls: @Composable () -> Unit,
 ) {
     val colors = heroColors(mood)
     val (title, description) = when (mood) {
         Mood.Asleep -> R.string.protection_active to R.string.protection_active_description
-        Mood.Awake -> R.string.protection_paused to R.string.protection_paused_description
+        Mood.Awake -> R.string.protection_paused to
+            if (pause.emergency) R.string.protection_paused_emergency else R.string.protection_paused_description
         Mood.Alarmed -> R.string.protection_inactive to R.string.protection_inactive_description
     }
     Layout(
@@ -294,7 +296,7 @@ private fun HeroLayer(
             }
             // Só com o topo minimizado.
             Text(
-                text = if (mood == Mood.Awake) remainingTime(pausedUntil) else "",
+                text = if (mood == Mood.Awake) remainingTime(pause.end) else "",
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.content,
                 maxLines = 1,

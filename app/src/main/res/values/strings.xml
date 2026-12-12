@@ -15,6 +15,7 @@
     <string name="block_notification_text">Call blocked</string>
     <string name="protection_paused">Blocking paused</string>
     <string name="protection_paused_description">Every call rings, including unknown callers and hidden numbers.</string>
+    <string name="protection_paused_emergency">You called an emergency number. Every call rings, because the call back may come from another number.</string>
 
     <string name="hero_expand">Show options</string>
 

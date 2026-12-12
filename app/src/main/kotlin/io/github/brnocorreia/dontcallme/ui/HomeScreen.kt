@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.data.AppDatabase
 import io.github.brnocorreia.dontcallme.data.Preferences
@@ -108,7 +109,7 @@ fun HomeScreen(
                 StatusHero(
                     mood = protection.mood,
                     state = hero,
-                    pausedUntil = protection.pausedUntil,
+                    pause = protection.pause,
                     showDefaultApps = requestDenied,
                     onActivate = {
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
@@ -119,7 +120,7 @@ fun HomeScreen(
                     },
                     onPause = {
                         haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
-                        preferences.pauseUntil(it.endFrom(ZonedDateTime.now()))
+                        preferences.startPause(Pause(it.endFrom(ZonedDateTime.now())))
                     },
                     onEndPause = {
                         haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)

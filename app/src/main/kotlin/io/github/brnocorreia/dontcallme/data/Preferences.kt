@@ -3,10 +3,10 @@ package io.github.brnocorreia.dontcallme.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import io.github.brnocorreia.dontcallme.Pause
 import io.github.brnocorreia.dontcallme.ReturnWindow
 import io.github.brnocorreia.dontcallme.ThemeMode
-import io.github.brnocorreia.dontcallme.isPaused
-import io.github.brnocorreia.dontcallme.laterPauseEnd
+import io.github.brnocorreia.dontcallme.laterPause
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,29 +24,39 @@ class Preferences(context: Context) {
     private val stored: SharedPreferences =
         context.applicationContext.getSharedPreferences("preferences", Context.MODE_PRIVATE)
 
-    /** Fim da última pausa, que pode já ter passado. Nada é agendado para religar o bloqueio. */
-    val pausedUntil: Instant?
-        get() = stored.getLong(PAUSED_UNTIL, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+    /** A última pausa, que pode já ter terminado. Nada é agendado para religar o bloqueio. */
+    val pause: Pause?
+        get() = stored.getLong(PAUSED_UNTIL, 0).takeIf { it > 0 }?.let { end ->
+            Pause(Instant.ofEpochMilli(end), stored.getBoolean(EMERGENCY_PAUSE, false))
+        }
 
-    /** Fim da pausa em vigor, ou nulo. Emite de novo quando ela termina sozinha. */
+    /** A pausa em vigor, ou nulo. Emite de novo quando ela termina sozinha. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val activePause: Flow<Instant?> = observe(PAUSED_UNTIL) { pausedUntil }
-        .transformLatest { end ->
-            while (end != null && isPaused(end, Instant.now())) {
-                emit(end)
+    val activePause: Flow<Pause?> = observe(PAUSED_UNTIL) { pause }
+        .transformLatest { pause ->
+            while (pause != null && pause.isActive(Instant.now())) {
+                emit(pause)
                 // O mínimo evita repetir o laço na fração de milissegundo final.
-                delay(Duration.between(Instant.now(), end).toMillis().coerceAtLeast(1))
+                delay(Duration.between(Instant.now(), pause.end).toMillis().coerceAtLeast(1))
             }
             emit(null)
         }
         .distinctUntilChanged()
 
-    fun pauseUntil(end: Instant) {
-        stored.edit { putLong(PAUSED_UNTIL, laterPauseEnd(pausedUntil, end).toEpochMilli()) }
+    /** Não encurta uma pausa mais longa em vigor. */
+    fun startPause(new: Pause) {
+        val later = laterPause(pause, new)
+        stored.edit {
+            putLong(PAUSED_UNTIL, later.end.toEpochMilli())
+            putBoolean(EMERGENCY_PAUSE, later.emergency)
+        }
     }
 
     fun endPause() {
-        stored.edit { remove(PAUSED_UNTIL) }
+        stored.edit {
+            remove(PAUSED_UNTIL)
+            remove(EMERGENCY_PAUSE)
+        }
     }
 
     var returnWindow: ReturnWindow
@@ -81,6 +91,7 @@ class Preferences(context: Context) {
 
     private companion object {
         const val PAUSED_UNTIL = "paused_until"
+        const val EMERGENCY_PAUSE = "emergency_pause"
         const val RETURN_DAYS = "return_days"
         const val NOTIFY_BLOCKS = "notify_blocks"
         const val NIGHT_MODE = "night_mode"
