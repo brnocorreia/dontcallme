@@ -8,7 +8,7 @@ sealed interface CallDecision {
     data class Block(val reason: BlockReason) : CallDecision
 }
 
-enum class AllowReason { AllowedNumber, Paused, Return }
+enum class AllowReason { Emergency, AllowedNumber, Paused, Return }
 
 enum class BlockReason { UnknownNumber, HiddenNumber }
 
@@ -20,16 +20,17 @@ enum class BlockReason { UnknownNumber, HiddenNumber }
 fun decideCall(
     number: String?,
     allowed: List<AllowedPattern>,
-    pausedUntil: Instant?,
+    pause: Pause?,
     outgoing: List<OutgoingCall>,
     returnWindow: ReturnWindow,
     now: Instant,
 ): CallDecision {
     val normalized = number?.takeUnless { it.isBlank() }?.let(::normalizeNumber)
     return when {
+        normalized != null && isEmergencyNumber(normalized) -> CallDecision.Allow(AllowReason.Emergency)
         normalized != null && allowed.any { it.matches(normalized) } ->
             CallDecision.Allow(AllowReason.AllowedNumber)
-        isPaused(pausedUntil, now) -> CallDecision.Allow(AllowReason.Paused)
+        pause?.isActive(now) == true -> CallDecision.Allow(AllowReason.Paused)
         normalized == null -> CallDecision.Block(BlockReason.HiddenNumber)
         isReturn(normalized, outgoing, returnWindow, now) -> CallDecision.Allow(AllowReason.Return)
         else -> CallDecision.Block(BlockReason.UnknownNumber)

@@ -79,6 +79,7 @@ Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
 | Número fora dos contatos, proteção ativa | `mCallState=0`, nada na tela e nenhum aviso de chamada perdida |
 | Número em Liberados, exato ou por prefixo | `mCallState=1` e a chamada aparece |
 | Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
+| Ligação recebida de 190, 192 ou 193 | `mCallState=1` e a chamada aparece |
 | Bloqueio pausado | `mCallState=1` e a chamada aparece |
 | Retorno de um número discado dentro do prazo | `mCallState=1` e a chamada aparece |
 | Proteção inativa | `mCallState=1` e a chamada aparece |

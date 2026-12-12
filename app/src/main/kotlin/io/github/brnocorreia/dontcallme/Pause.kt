@@ -20,9 +20,11 @@ enum class PauseOption {
     }.toInstant()
 }
 
-/** Se duas pausas coincidirem, vale a que termina mais tarde. */
-fun laterPauseEnd(current: Instant?, new: Instant): Instant =
-    if (current != null && current > new) current else new
+/** [emergency] indica que ela começou sozinha, por uma ligação para a emergência. */
+data class Pause(val end: Instant, val emergency: Boolean = false) {
+    fun isActive(now: Instant): Boolean = now < end
+}
 
-fun isPaused(pausedUntil: Instant?, now: Instant): Boolean =
-    pausedUntil != null && now < pausedUntil
+/** Se duas pausas coincidirem, vale a que termina mais tarde. */
+fun laterPause(current: Pause?, new: Pause): Pause =
+    if (current != null && current.end > new.end) current else new
