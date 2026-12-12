@@ -1,5 +1,6 @@
 package io.github.brnocorreia.dontcallme.ui
 
+import android.appwidget.AppWidgetManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -44,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.brnocorreia.dontcallme.AppLanguage
+import io.github.brnocorreia.dontcallme.PauseControl
+import io.github.brnocorreia.dontcallme.PauseWidget
 import io.github.brnocorreia.dontcallme.R
 import io.github.brnocorreia.dontcallme.ReturnWindow
 import io.github.brnocorreia.dontcallme.ThemeMode
@@ -61,6 +66,9 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
         .collectAsStateWithLifecycle(preferences.returnWindow)
     val notifyBlocks by remember(preferences) { preferences.observeNotifyBlocks() }
         .collectAsStateWithLifecycle(preferences.notifyBlocks)
+    val notifyPause by remember(preferences) { preferences.observeNotifyPause() }
+        .collectAsStateWithLifecycle(preferences.notifyPause)
+    val widgets = remember(context) { AppWidgetManager.getInstance(context) }
     val theme by remember(preferences) { preferences.observeTheme() }
         .collectAsStateWithLifecycle(preferences.theme)
     var language by remember(context) { mutableStateOf(context.appLanguage) }
@@ -94,6 +102,13 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 save(option)
             }
 
+            fun toggle(checked: Boolean, save: (Boolean) -> Unit) {
+                haptics.performHapticFeedback(
+                    if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
+                )
+                save(checked)
+            }
+
             ChoiceSetting(
                 title = stringResource(R.string.return_title),
                 description = stringResource(R.string.return_description),
@@ -106,14 +121,35 @@ fun SettingsScreen(undo: UndoSnackbar, modifier: Modifier = Modifier) {
                 title = stringResource(R.string.notify_blocks_title),
                 description = stringResource(R.string.notify_blocks_description),
                 checked = notifyBlocks,
-                onCheckedChange = { checked ->
-                    haptics.performHapticFeedback(
-                        if (checked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff,
-                    )
-                    preferences.notifyBlocks = checked
-                },
+                onCheckedChange = { checked -> toggle(checked) { preferences.notifyBlocks = it } },
+                index = 0,
+                count = 2,
                 modifier = Modifier.padding(top = 24.dp),
             )
+            SwitchSetting(
+                title = stringResource(R.string.notify_pause_title),
+                description = stringResource(R.string.notify_pause_description),
+                checked = notifyPause,
+                onCheckedChange = { checked ->
+                    toggle(checked) {
+                        preferences.notifyPause = it
+                        // Vale também para uma pausa já em vigor.
+                        PauseControl.refresh(context)
+                    }
+                },
+                index = 1,
+                count = 2,
+            )
+            // Remover é pela tela inicial: o Android não deixa o app fazer isso.
+            if (widgets.isRequestPinAppWidgetSupported) {
+                WidgetSetting(
+                    onAdd = {
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        widgets.requestPinAppWidget(PauseWidget.component(context), null, null)
+                    },
+                    modifier = Modifier.padding(top = 24.dp),
+                )
+            }
             ChoiceSetting(
                 title = stringResource(R.string.theme_title),
                 options = ThemeMode.entries,
@@ -200,9 +236,11 @@ private fun SwitchSetting(
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    index: Int,
+    count: Int,
     modifier: Modifier = Modifier,
 ) {
-    val shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1)
+    val shapes = ListItemDefaults.segmentedShapes(index, count)
     val colors = listItemColors()
     SegmentedListItem(
         checked = checked,
@@ -217,10 +255,32 @@ private fun SwitchSetting(
         supportingContent = { Text(description) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         modifier = modifier
-            .listItemSpacing(index = 0, count = 1)
+            .listItemSpacing(index, count)
             .semantics { role = Role.Switch },
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WidgetSetting(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)) {
+        Text(
+            text = stringResource(R.string.widget_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+    SegmentedListItem(
+        onClick = onAdd,
+        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+        colors = listItemColors(),
+        supportingContent = { Text(stringResource(R.string.widget_description)) },
+        trailingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+        modifier = Modifier.listItemSpacing(index = 0, count = 1),
+    ) {
+        Text(stringResource(R.string.widget_add), style = MaterialTheme.typography.titleMedium)
     }
 }
 

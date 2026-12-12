@@ -16,6 +16,7 @@ class ProtectionCheckService : JobService() {
         } else {
             ProtectionAlert.show(this)
         }
+        PauseControl.checkProtection(this)
         return false
     }
 

@@ -3,7 +3,7 @@
 
     <!-- Sem READ_CONTACTS (ADR 0002) e sem INTERNET (ADR 0005). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Mantém a verificação diária agendada após reiniciar o aparelho. -->
+    <!-- Ao reiniciar o aparelho, mantém a verificação diária agendada e repõe a notificação de pausa. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -51,5 +51,25 @@
             android:name=".ProtectionCheckService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".PauseReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".PauseWidget"
+            android:exported="false"
+            android:label="@string/tile_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pause_widget" />
+        </receiver>
     </application>
 </manifest>

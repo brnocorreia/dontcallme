@@ -29,9 +29,9 @@ class PauseTileService : TileService() {
 
     override fun onClick() {
         if (preferences.pause?.isActive(Instant.now()) == true) {
-            preferences.endPause()
+            PauseControl.end(this)
         } else {
-            preferences.startPause(Pause(PauseOption.OneHour.endFrom(ZonedDateTime.now())))
+            PauseControl.start(this, Pause(PauseOption.OneHour.endFrom(ZonedDateTime.now())))
         }
     }
 

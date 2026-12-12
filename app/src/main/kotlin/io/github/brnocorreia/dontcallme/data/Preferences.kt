@@ -43,7 +43,7 @@ class Preferences(context: Context) {
         }
         .distinctUntilChanged()
 
-    /** Não encurta uma pausa mais longa em vigor. */
+    /** Não encurta uma pausa mais longa em vigor. Chame por PauseControl, que também atualiza a notificação e o widget. */
     fun startPause(new: Pause) {
         val later = laterPause(pause, new)
         stored.edit {
@@ -72,6 +72,12 @@ class Preferences(context: Context) {
 
     fun observeNotifyBlocks(): Flow<Boolean> = observe(NOTIFY_BLOCKS) { notifyBlocks }
 
+    var notifyPause: Boolean
+        get() = stored.getBoolean(NOTIFY_PAUSE, true)
+        set(value) = stored.edit { putBoolean(NOTIFY_PAUSE, value) }
+
+    fun observeNotifyPause(): Flow<Boolean> = observe(NOTIFY_PAUSE) { notifyPause }
+
     /** Cópia para mostrar a escolha: o Android aplica o tema, mas não informa qual foi escolhido. */
     var theme: ThemeMode
         get() = ThemeMode.fromNightMode(stored.getInt(NIGHT_MODE, ThemeMode.System.nightMode))
@@ -94,6 +100,7 @@ class Preferences(context: Context) {
         const val EMERGENCY_PAUSE = "emergency_pause"
         const val RETURN_DAYS = "return_days"
         const val NOTIFY_BLOCKS = "notify_blocks"
+        const val NOTIFY_PAUSE = "notify_pause"
         const val NIGHT_MODE = "night_mode"
     }
 }

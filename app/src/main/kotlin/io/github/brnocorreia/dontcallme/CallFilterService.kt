@@ -82,7 +82,7 @@ class CallFilterService : CallScreeningService() {
         if (number.isNullOrBlank()) return
         val normalized = normalizeNumber(number)
         if (isEmergencyNumber(normalized)) {
-            preferences.startPause(Pause(Instant.now().plus(EMERGENCY_PAUSE), emergency = true))
+            PauseControl.start(this, Pause(Instant.now().plus(EMERGENCY_PAUSE), emergency = true))
         } else {
             recordOutgoingCall(normalized)
         }

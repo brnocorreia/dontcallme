@@ -1,0 +1,36 @@
+package io.github.brnocorreia.dontcallme
+
+import android.content.Context
+import io.github.brnocorreia.dontcallme.data.Preferences
+import java.time.Instant
+
+/** Inicia e encerra a pausa, e mantém em dia o que a mostra fora do app. */
+object PauseControl {
+    fun start(context: Context, pause: Pause) {
+        Preferences(context).startPause(pause)
+        refresh(context)
+    }
+
+    fun end(context: Context) {
+        Preferences(context).endPause()
+        refresh(context)
+    }
+
+    /** Sem proteção não há o que pausar, e mostrar uma pausa seria falso. */
+    fun refresh(context: Context) {
+        val preferences = Preferences(context)
+        val pause = preferences.pause?.takeIf { it.isActive(Instant.now()) }
+        if (pause != null && preferences.notifyPause && isProtectionActive(context)) {
+            PauseNotification.show(context, pause)
+        } else {
+            PauseNotification.cancel(context)
+        }
+        PauseWidget.update(context)
+    }
+
+    /** Não repõe a notificação, que o usuário pode ter dispensado. */
+    fun checkProtection(context: Context) {
+        if (!isProtectionActive(context)) PauseNotification.cancel(context)
+        PauseWidget.update(context)
+    }
+}
