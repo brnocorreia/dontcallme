@@ -68,7 +68,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 24. Como usuário, quero ver na tela inicial se a proteção está ativa.
 25. Como usuário, quero ser avisado se a proteção deixar de funcionar, e reativá-la com um toque.
 26. Como usuário, quero uma notificação silenciosa enquanto o bloqueio está pausado, com um botão para encerrar a pausa e opção de desligar.
-27. Como usuário, quero um widget que mostre o estado da proteção e pause ou encerre a pausa com um toque.
+27. Como usuário, quero um widget que mostre o estado da proteção e quantas ligações foram bloqueadas nas últimas 24 horas, e pause ou encerre a pausa com um toque.
 28. Como usuário, quero tocar em uma ligação do histórico para ver os detalhes dela, liberar o número ou excluí-la do histórico.
 29. Como usuário, quero ver o nome e a cidade de quem ligou, quando existirem, para decidir se vale liberar.
 
@@ -87,7 +87,7 @@ Se nenhuma valer, a ligação é bloqueada. Números ocultos só tocam durante u
 - **Nome e cidade de quem liga:** copiados do registro de chamadas do Android, só das ligações bloqueadas pelo app, com permissão opcional ([ADR 0007](adr/0007-ler-o-registro-de-chamadas.md)). O pedido aparece nos detalhes de uma ligação até a primeira resposta e continua em Configurações. O nome também aparece na lista e na notificação, e vira o apelido ao liberar o número.
 - **Notificação de bloqueio:** silenciosa e agrupada, com as 8 mais recentes. Tocar nela abre o Histórico, que remove todas ao ser aberto. Vem ligada. Desligá-la não afeta o aviso de proteção inativa.
 - **Notificação de pausa:** silenciosa, com o tempo restante e o botão **Encerrar pausa**. O próprio Android a remove na hora do fim. Vem ligada e só aparece com a proteção ativa. Volta ao reiniciar o aparelho, mas não ao abrir o app, para respeitar quem a dispensou.
-- **Widget:** mostra o estado com o mascote e as cores dele, no tema do aparelho. O botão pausa por 1 hora ou encerra a pausa. Configurações oferece adicioná-lo à tela inicial; removê-lo é pela própria tela inicial. No fim da pausa, pode demorar até 10 minutos para atualizar, porque o app não pede permissão de alarme exato. Por isso ele mostra a hora em que o bloqueio volta.
+- **Widget:** mostra o estado com o mascote e as cores dele, no tema do aparelho. Com a proteção ativa, mostra também quantas ligações foram bloqueadas nas últimas 24 horas. O botão pausa por 1 hora ou encerra a pausa. Configurações oferece adicioná-lo à tela inicial; removê-lo é pela própria tela inicial. No fim da pausa, ou quando um bloqueio completa 24 horas, pode demorar até 10 minutos para atualizar, porque o app não pede permissão de alarme exato. Por isso, na pausa, ele mostra a hora em que o bloqueio volta.
 - **Pausa:** guardada como hora de término, sem tarefa agendada para religar o bloqueio. Se duas pausas coincidirem, vale a que termina mais tarde.
 - **Emergência:** ligar para 190, 192 ou 193 inicia a pausa de 2 horas mesmo com o retorno de ligações desligado. O Início mostra o motivo.
 - **Verificação diária:** uma tarefa confere se a proteção está ativa e notifica se não estiver. É o único trabalho periódico do app.

@@ -17,6 +17,10 @@ interface BlockedCallDao {
     @Query("UPDATE blocked_calls SET name = :name, city = :city WHERE id = :id")
     suspend fun setCaller(id: Long, name: String?, city: String?)
 
+    /** As horas dos bloqueios depois de [limit], da mais antiga à mais recente. */
+    @Query("SELECT blockedAt FROM blocked_calls WHERE blockedAt > :limit ORDER BY blockedAt")
+    suspend fun timesAfter(limit: Long): List<Long>
+
     /** Devolve o id gravado. */
     @Insert
     suspend fun insert(call: BlockedCall): Long

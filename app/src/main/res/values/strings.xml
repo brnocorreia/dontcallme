@@ -109,7 +109,12 @@
     <string name="caller_info_title">Show caller name and city</string>
     <string name="caller_info_description">When available. The app reads only the calls it blocked from the Android call log.</string>
     <string name="widget_title">Widget</string>
-    <string name="widget_description">Shows whether blocking is on, with a button to pause it or end the pause.</string>
+    <string name="widget_description">Shows whether blocking is on and how many calls were blocked in the last 24 hours, with a button to pause it or end the pause.</string>
+    <string name="widget_no_blocks">None blocked in 24 h</string>
+    <plurals name="widget_blocks">
+        <item quantity="one">%1$d blocked in 24 h</item>
+        <item quantity="other">%1$d blocked in 24 h</item>
+    </plurals>
     <string name="widget_add">Add to home screen</string>
     <string name="same_as_device">Same as device</string>
     <string name="theme_title">Theme</string>

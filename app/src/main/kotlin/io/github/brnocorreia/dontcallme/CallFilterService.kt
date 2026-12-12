@@ -73,6 +73,7 @@ class CallFilterService : CallScreeningService() {
         // O Android pode encerrar o serviço antes de a gravação terminar.
         withContext(NonCancellable) {
             val id = record(call)
+            PauseWidget.update(this@CallFilterService)
             if (preferences.notifyBlocks) BlockNotification.show(this@CallFilterService, call)
             if (id != null) {
                 CallerInfo.fill(this@CallFilterService, call.copy(id = id))
