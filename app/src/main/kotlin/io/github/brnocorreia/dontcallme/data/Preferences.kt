@@ -3,6 +3,7 @@ package io.github.brnocorreia.dontcallme.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import io.github.brnocorreia.dontcallme.ReturnWindow
 import io.github.brnocorreia.dontcallme.isPaused
 import io.github.brnocorreia.dontcallme.laterPauseEnd
 import java.time.Duration
@@ -47,6 +48,12 @@ class Preferences(context: Context) {
         stored.edit { remove(PAUSED_UNTIL) }
     }
 
+    var returnWindow: ReturnWindow
+        get() = ReturnWindow.fromDays(stored.getInt(RETURN_DAYS, ReturnWindow.Default.days))
+        set(value) = stored.edit { putInt(RETURN_DAYS, value.days) }
+
+    fun observeReturnWindow(): Flow<ReturnWindow> = observe(RETURN_DAYS) { returnWindow }
+
     private fun <T> observe(key: String, read: () -> T): Flow<T> =
         callbackFlow {
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
@@ -59,5 +66,6 @@ class Preferences(context: Context) {
 
     private companion object {
         const val PAUSED_UNTIL = "paused_until"
+        const val RETURN_DAYS = "return_days"
     }
 }
