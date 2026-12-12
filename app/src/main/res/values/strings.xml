@@ -23,6 +23,13 @@
     <string name="pause_ends_at">O bloqueio volta às %1$s</string>
     <string name="pause_end">Encerrar pausa</string>
 
+    <string name="history_title">Ligações bloqueadas</string>
+    <string name="history_empty">Nenhuma ligação bloqueada nos últimos 90 dias</string>
+    <string name="history_hidden_number">Número oculto</string>
+    <string name="history_allow">Liberar</string>
+    <string name="history_allow_number">Liberar %1$s</string>
+    <string name="history_allowed">Liberado</string>
+
     <string name="tile_label">Bloqueio</string>
     <string name="tile_active">Ativo</string>
     <string name="tile_paused">Pausado até %1$s</string>

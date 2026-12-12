@@ -30,6 +30,7 @@ value class AllowedPattern private constructor(val value: String) {
         private const val PREFIX_MARK = '*'
 
         private val dialable = Regex("""\+?\d*""")
+        private val receivedNumber = Regex("""\+?\d+""")
         private val servicePrefixes = listOf("0300", "0303", "0500", "0800", "0900")
 
         private val completeNumbers = listOf(
@@ -43,6 +44,15 @@ value class AllowedPattern private constructor(val value: String) {
 
         /** Valor já validado, lido do banco. */
         fun fromStored(value: String) = AllowedPattern(value)
+
+        /**
+         * Número de uma ligação recebida, já normalizado. Dispensa as regras de [parse], feitas para
+         * erros de digitação: se a ligação chegou assim, a próxima também chega.
+         *
+         * Nulo se houver outros caracteres. Um `*` no fim, por exemplo, viraria um prefixo.
+         */
+        fun fromReceived(number: String): AllowedPattern? =
+            if (receivedNumber.matches(number)) AllowedPattern(number) else null
 
         fun parse(input: String): ParseResult {
             val isPrefix = input.trimEnd().endsWith(PREFIX_MARK)
