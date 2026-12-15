@@ -1,147 +1,180 @@
+<div align="center">
+
+<img src="docs/images/mascote-dormindo.svg" width="112" alt="Mascote do Don't Call Me dormindo">
+
 # Don't Call Me
 
-App Android pessoal que bloqueia, **antes de tocar**, ligações de números que não estão nos contatos. Feito em Kotlin, sem root e sem acesso à internet.
+**Se não está nos seus contatos, não toca.**
 
-> Em desenvolvimento. As versões ficam em [Releases](https://github.com/brnocorreia/dontcallme/releases).
+Um app Android que recusa ligações de desconhecidos antes de o celular tocar.<br>
+Gratuito, de código aberto e sem acesso à internet.
 
-## Como decide
+[**Baixar**](https://github.com/brnocorreia/dontcallme/releases/latest) · [Instalar](#instalar) · [Dúvidas](#dúvidas) · [Contribuir](CONTRIBUTING.md)
 
-Uma ligação toca se o número:
+<br>
 
-1. está nos contatos;
-2. é de emergência (190, 192 ou 193);
-3. está na lista de liberados, por número exato ou prefixo;
-4. chegou durante uma pausa do bloqueio;
-5. chegou fora do horário das rotinas, se houver alguma ligada;
-6. recebeu uma ligação sua recentemente (7 dias por padrão).
+<img src="docs/images/inicio.png" width="250" alt="Tela Início com a proteção ativa e as opções de pausa">
+&nbsp;&nbsp;
+<img src="docs/images/historico.png" width="250" alt="Histórico de ligações bloqueadas, com um botão para liberar cada número">
+&nbsp;&nbsp;
+<img src="docs/images/liberados.png" width="250" alt="Lista de liberados com banco, médica, escola e portaria">
 
-Nos demais casos, é bloqueada.
+</div>
 
-## Documentação
+## Por que existe
 
-- [Spec](docs/spec.md): o que o app faz
-- [Decisões de arquitetura](docs/adr/README.md): por que é feito assim
+O telemarketing liga o dia todo, e o filtro do Android avisa que é spam, mas o celular toca do mesmo jeito. Bloquear número por número não adianta, porque cada ligação vem de um diferente.
 
-## Desenvolvimento
+O Don't Call Me inverte a lógica: em vez de adivinhar quem é spam, deixa tocar só quem você conhece. O resto é recusado na hora, sem som e sem aviso de chamada perdida.
 
-### Preparar
+## Quem consegue ligar para você
 
-- Android Studio, que já traz o Java usado na compilação.
-- Pelo SDK Manager: Android SDK Platform 37.0, Build-Tools 36.0.0 e uma imagem de emulador com Android 16 (API 36).
-- O Gradle não precisa ser instalado: `./gradlew` baixa a versão certa.
+- **Seus contatos**, sem cadastrar nada no app.
+- **Os números que você liberar**, como a escola, a portaria ou todos os ramais de uma empresa.
+- **Quem você chamou há pouco tempo.** Ligou para o encanador? Ele pode retornar por 7 dias. Dá para mudar para 1 ou 30 dias, ou desligar.
+- **Emergência.** 190, 192 e 193 nunca são bloqueados.
 
-Na linha de comando, informe onde estão o Java e o SDK. No Mac, com os caminhos padrão:
+## O que dá para fazer
 
-```sh
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-export ANDROID_HOME="$HOME/Library/Android/sdk"
-export PATH="$PATH:$ANDROID_HOME/platform-tools"
-```
+<table>
+<tr>
+<td width="270"><img src="docs/images/pausa.png" width="250" alt="Tela Início com o bloqueio pausado por 1 hora"></td>
+<td>
 
-### Compilar e instalar
+### Pausar quando espera alguém
 
-Com o emulador aberto ou o aparelho no cabo, com a depuração USB ativada:
+Vem entregador? Pause por 30 minutos, 1 hora, até o fim do dia ou pelo tempo que quiser. O bloqueio volta sozinho.
 
-```sh
-./gradlew installDebug
-adb shell am start -n io.github.brnocorreia.dontcallme/.MainActivity
-```
+Você também pode pausar por 1 hora com um toque, pelo widget ou pelas Configurações Rápidas.
 
-Para só gerar os APKs, em `app/build/outputs/apk/`:
+</td>
+</tr>
+<tr>
+<td><img src="docs/images/rotinas.png" width="250" alt="Tela Rotinas com horários de trabalho, noite e fim de semana"></td>
+<td>
 
-```sh
-./gradlew assembleDebug     # versão de desenvolvimento
-./gradlew assembleRelease   # código reduzido
-```
+### Escolher os horários
 
-Na sua máquina, o APK de release sai sem assinatura e só pode ser instalado depois de assinado. A chave fica fora do repositório.
+Crie rotinas para bloquear só no trabalho, à noite ou nos fins de semana. Fora delas, todas as ligações tocam.
 
-### Lançar uma versão
+Sem nenhuma rotina, o bloqueio vale o tempo todo.
 
-Com a `main` atualizada, crie e envie uma tag no formato `vX.Y.Z`:
+</td>
+</tr>
+<tr>
+<td><img src="docs/images/detalhes.png" width="250" alt="Detalhes de uma ligação bloqueada, com nome, estado e outras ligações do mesmo número"></td>
+<td>
 
-```sh
-git tag v0.2.0
-git push origin v0.2.0
-```
+### Ver quem tentou ligar
 
-O [workflow de release](.github/workflows/release.yml) compila, assina e publica estes arquivos:
+O histórico guarda os bloqueios dos últimos 90 dias. Toque em uma ligação para ver de onde veio e quantas vezes o número insistiu.
 
-| Arquivo | Para quê |
-|---|---|
-| `dontcallme-X.Y.Z.apk` | instalar com `adb install -r` |
-| `dontcallme-X.Y.Z.aab` | enviar à Play Store |
-| `mapping-X.Y.Z.txt.gz` | decifrar erros do código reduzido |
-| `SHA256SUMS` | conferir os downloads |
+Era alguém importante? Libere com um toque.
 
-A versão vem só da tag, e não há número para alterar no código. Builds locais aparecem como `0.0.0-dev`. Use sempre uma versão maior que a anterior: o Android não instala uma menor por cima.
+</td>
+</tr>
+</table>
 
-### Simular ligações
+### Liberar sem salvar nos contatos
 
-Use só números fictícios e **nunca** disque 190, 192 ou 193, nem no emulador.
+Adicione o número e um apelido para lembrar de quem é. Para uma empresa com vários ramais, libere só o começo do número.
 
-1. Abra o app, toque em **Ativar proteção** e escolha o Don't Call Me. A tela Início passa a mostrar "Proteção ativa".
-2. Simule uma ligação recebida e consulte o estado do telefone:
+### Acompanhar pela tela inicial
 
-   ```sh
-   adb emu gsm call 11900000000
-   sleep 2
-   adb shell dumpsys telephony.registry | grep mCallState   # 0 = nada, 1 = tocando, 2 = em ligação
-   ```
+<img src="docs/images/widget.png" width="440" alt="Widget com a proteção ativa, 7 ligações bloqueadas nas últimas 24 horas e o botão Pausar 1 h">
 
-3. Se a ligação estiver tocando, encerre:
+O widget mostra se a proteção está ativa e quantas ligações foram bloqueadas nas últimas 24 horas.
 
-   ```sh
-   adb emu gsm cancel 11900000000
-   ```
+### Saber o estado só de olhar
 
-| Situação | Resultado esperado |
-|---|---|
-| Número fora dos contatos, proteção ativa | `mCallState=0`, nada na tela e nenhum aviso de chamada perdida |
-| Número em Liberados, exato ou por prefixo | `mCallState=1` e a chamada aparece |
-| Número salvo nos contatos do emulador | `mCallState=1` e a chamada aparece |
-| Ligação recebida de 190, 192 ou 193 | `mCallState=1` e a chamada aparece |
-| Bloqueio pausado | `mCallState=1` e a chamada aparece |
-| Fora do horário das rotinas | `mCallState=1` e a chamada aparece |
-| Retorno de um número discado dentro do prazo | `mCallState=1` e a chamada aparece |
-| Proteção inativa | `mCallState=1` e a chamada aparece |
+| <img src="docs/images/mascote-dormindo.svg" width="88" alt="Mascote dormindo"> | <img src="docs/images/mascote-acordado.svg" width="88" alt="Mascote acordado"> | <img src="docs/images/mascote-assustado.svg" width="88" alt="Mascote assustado"> |
+|:---:|:---:|:---:|
+| **Dormindo** | **Acordado** | **Assustado** |
+| Proteção ativa | Em pausa ou fora do horário | Proteção inativa |
 
-O estado pode passar por 1 por um instante, enquanto o Android consulta o app. Para ver a resposta do app à última ligação:
-
-```sh
-adb shell dumpsys telecom | grep SCREENING_COMPLETED | tail -1   # Reject = bloqueada
-```
-
-Para simular uma ligação feita, use um número com DDD e sem `+55`, que o emulador não completa:
-
-```sh
-adb shell am start -a android.intent.action.CALL -d tel:11900000000
-adb shell input keyevent KEYCODE_ENDCALL
-```
-
-A ligação bloqueada continua no histórico do app Telefone. O emulador não simula números ocultos.
-
-O emulador não informa o nome nem a cidade de quem liga. Para simular, permita **Mostrar nome e cidade de quem liga**, bloqueie uma ligação, preencha o registro do Android e reabra o app:
-
-```sh
-adb shell "content update --uri content://call_log/calls --bind asserted_display_name:s:Empresa --bind geocoded_location:s:Salvador --where 'type=6'"
-```
-
-Para rodar a verificação diária na hora, sem esperar:
-
-```sh
-adb shell cmd jobscheduler run -f io.github.brnocorreia.dontcallme 1
-```
-
-Para adicionar o botão de pausa às Configurações Rápidas sem arrastá-lo:
-
-```sh
-adb shell cmd statusbar add-tile io.github.brnocorreia.dontcallme/.PauseTileService
-```
+O app tem tema claro e escuro e está em português, inglês e espanhol.
 
 ## Privacidade
 
-O repositório é público. Não versione chave de assinatura, números de telefone reais, backups da lista nem logs do aparelho.
+- **Sem internet.** O app não pede essa permissão ao Android, então não tem como enviar seus dados.
+- **Sem acesso aos contatos.** Quem confere se o número está neles é o próprio Android.
+- **Sem conta, anúncios ou rastreamento.**
+- **Nome e cidade de quem liga são opcionais.** Se você permitir, o app consulta no registro de chamadas do Android só as ligações que ele bloqueou.
+
+Como o código é aberto, qualquer pessoa pode [conferir](app/src/main/AndroidManifest.xml).
+
+## Instalar
+
+Você precisa de um celular com **Android 14 ou mais recente**, um computador e um cabo USB. O app ainda não está na Play Store.
+
+1. No computador, baixe o arquivo `.apk` da [versão mais recente](https://github.com/brnocorreia/dontcallme/releases/latest) e o [ADB](https://developer.android.com/tools/releases/platform-tools?hl=pt-br), a ferramenta do Google para instalar apps pelo cabo.
+2. No celular, [ative a depuração USB](https://developer.android.com/studio/debug/dev-options?hl=pt-br) e conecte o cabo.
+3. No terminal, na pasta do arquivo baixado, rode o comando abaixo com o nome do seu arquivo. Aceite o aviso que aparecer no celular.
+
+   ```sh
+   adb install -r dontcallme-0.2.0.apk
+   ```
+
+4. Abra o app, toque em **Ativar proteção** e escolha o **Don't Call Me**.
+
+Pronto: quando o mascote dormir, a proteção está ativa. Para atualizar, repita os passos 1 e 3. Seus dados são mantidos.
+
+## Dúvidas
+
+<details>
+<summary><b>E se eu perder uma ligação importante?</b></summary><br>
+
+Ela fica no histórico do app, e você pode liberar o número ali mesmo. Se estiver esperando uma ligação de um número que não conhece, pause o bloqueio.
+
+</details>
+
+<details>
+<summary><b>O que acontece com quem liga?</b></summary><br>
+
+A ligação é recusada na hora. Seu celular não toca, não vibra e não mostra chamada perdida. Você pode receber uma notificação silenciosa a cada bloqueio, ou desligá-la.
+
+</details>
+
+<details>
+<summary><b>E se eu ligar para a emergência?</b></summary><br>
+
+O app foi feito para pausar o bloqueio por 2 horas quando você liga para 190, 192 ou 193, porque o retorno pode vir de outro número. Isso ainda não foi confirmado em um aparelho real. Depois de uma ligação dessas, confira no app se o bloqueio está pausado.
+
+</details>
+
+<details>
+<summary><b>Números ocultos são bloqueados?</b></summary><br>
+
+Sim, exceto durante uma pausa ou fora do horário das rotinas.
+
+</details>
+
+<details>
+<summary><b>Funciona com WhatsApp e SMS?</b></summary><br>
+
+Não. O app só trata de ligações telefônicas.
+
+</details>
+
+<details>
+<summary><b>Funciona fora do Brasil?</b></summary><br>
+
+As regras de número e de emergência são as do Brasil. A interface está em três idiomas, mas o app não foi pensado para outros países.
+
+</details>
+
+<details>
+<summary><b>Por que a ligação bloqueada ainda aparece no app Telefone?</b></summary><br>
+
+O Android não permite que apps comuns escondam ligações do histórico do telefone.
+
+</details>
+
+## Contribuir
+
+Encontrou um problema ou tem uma ideia? [Abra uma issue](https://github.com/brnocorreia/dontcallme/issues/new). Não é preciso programar, mas **não publique números de telefone reais**.
+
+Para mexer no código, comece pelo [guia de contribuição](CONTRIBUTING.md).
 
 ## Licença
 
