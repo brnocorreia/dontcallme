@@ -5,6 +5,19 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val releaseVersion = providers.gradleProperty("releaseVersion").orNull
+
+fun versionCodeOf(version: String): Int {
+    val parts = version.split(".").map { it.toIntOrNull() ?: -1 }
+    require(parts.size == 3 && parts.all { it >= 0 } && parts[1] < 100 && parts[2] < 100) {
+        "Versão inválida: $version. Use X.Y.Z, com Y e Z até 99."
+    }
+    return parts[0] * 10_000 + parts[1] * 100 + parts[2]
+}
+
+val keystorePath = providers.environmentVariable("RELEASE_KEYSTORE").orNull
+val keystorePassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull
+
 android {
     namespace = "io.github.brnocorreia.dontcallme"
     compileSdk = 37
@@ -13,12 +26,24 @@ android {
         applicationId = "io.github.brnocorreia.dontcallme"
         minSdk = 34
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = releaseVersion?.let(::versionCodeOf) ?: 1
+        versionName = releaseVersion ?: "0.0.0-dev"
+    }
+
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = "dontcallme"
+                keyPassword = keystorePassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

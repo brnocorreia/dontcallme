@@ -2,7 +2,7 @@
 
 App Android pessoal que bloqueia, **antes de tocar**, ligações de números que não estão nos contatos. Feito em Kotlin, sem root e sem acesso à internet.
 
-> Em desenvolvimento. Ainda não há versão instalável.
+> Em desenvolvimento. As versões ficam em [Releases](https://github.com/brnocorreia/dontcallme/releases).
 
 ## Como decide
 
@@ -54,7 +54,27 @@ Para só gerar os APKs, em `app/build/outputs/apk/`:
 ./gradlew assembleRelease   # código reduzido
 ```
 
-O APK de release sai sem assinatura e só pode ser instalado depois de assinado. A chave fica fora do repositório.
+Na sua máquina, o APK de release sai sem assinatura e só pode ser instalado depois de assinado. A chave fica fora do repositório.
+
+### Lançar uma versão
+
+Com a `main` atualizada, crie e envie uma tag no formato `vX.Y.Z`:
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+O [workflow de release](.github/workflows/release.yml) compila, assina e publica estes arquivos:
+
+| Arquivo | Para quê |
+|---|---|
+| `dontcallme-X.Y.Z.apk` | instalar com `adb install -r` |
+| `dontcallme-X.Y.Z.aab` | enviar à Play Store |
+| `mapping-X.Y.Z.txt.gz` | decifrar erros do código reduzido |
+| `SHA256SUMS` | conferir os downloads |
+
+A versão vem só da tag, e não há número para alterar no código. Builds locais aparecem como `0.0.0-dev`. Use sempre uma versão maior que a anterior: o Android não instala uma menor por cima.
 
 ### Simular ligações
 
