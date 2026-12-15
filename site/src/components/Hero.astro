@@ -22,7 +22,7 @@ const { hero, status } = texts;
       <p>{hero.lead}</p>
       <div class="links">
         <a class="button" href={release.apk}>{hero.download}</a>
-        <a class="try" href="#demo">{hero.tryIt}</a>
+        <a class="try" href="#demo" data-try>{hero.tryIt}</a>
       </div>
       <small>{hero.requirement}</small>
     </div>
@@ -146,7 +146,7 @@ const { hero, status } = texts;
       gap: 14px;
     }
     .poke {
-      --size: clamp(170px, 38svh, 74vw);
+      --size: clamp(170px, 32svh, 74vw);
     }
     .action p {
       margin-bottom: 14px;

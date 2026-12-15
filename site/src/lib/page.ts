@@ -4,6 +4,7 @@ import { $, $$ } from './dom';
 import { effects } from './effects';
 import { WaveField } from './field';
 import { Mascot } from './mascot';
+import { pageBetween } from './paging';
 import { sound } from './sound';
 import { getState, pauseFor, resume, subscribe } from './store';
 
@@ -85,4 +86,13 @@ const offscreen = new IntersectionObserver((entries) => {
 });
 $$('[data-stage]').forEach((stage) => offscreen.observe(stage));
 
+
+$('[data-try]').addEventListener('click', (event) => {
+  if (!effects.enabled) return;
+  event.preventDefault();
+  $('#demo').focus({ preventScroll: true });
+  $('#demo').scrollIntoView({ behavior: 'smooth' });
+});
+
+pageBetween($('[data-hero]'), $('#demo'));
 startDemo(texts);

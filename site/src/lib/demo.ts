@@ -60,7 +60,7 @@ export function startDemo(texts: Texts): void {
     const visible = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
     if (visible >= (bottom - top) * 0.95) return;
     const first = top < callers.getBoundingClientRect().top ? phone : callers;
-    first.scrollIntoView({ block: 'start' });
+    first.scrollIntoView({ block: 'start', behavior: effects.enabled ? 'smooth' : 'auto' });
   }
 
   function say(title: string, ...lines: (string | undefined)[]): void {
