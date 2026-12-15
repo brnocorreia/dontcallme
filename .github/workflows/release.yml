@@ -9,12 +9,10 @@ permissions:
 
 jobs:
   release:
-    # Já traz o Java 25, a plataforma 37.0 e o Build-Tools 36.0.0: nada a instalar.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: release
     env:
-      # Certificado da chave de release. É público e está em todo APK assinado.
       CERT_SHA256: 4e9b99549e1d62b46b61663a739f61d4b090cc68a353d40a811ead7e800c4bcb
     steps:
       - name: Validar a tag
@@ -30,7 +28,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # Sem cache: o de uma tag não pode ser lido por outra.
       - name: Compilar e assinar
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}

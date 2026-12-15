@@ -5,10 +5,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Só o workflow de release informa a versão, lida da tag. Ex.: -PreleaseVersion=0.2.0
 val releaseVersion = providers.gradleProperty("releaseVersion").orNull
 
-// 1.2.3 vira 10203. O Android só aceita atualizar para um código igual ou maior.
 fun versionCodeOf(version: String): Int {
     val parts = version.split(".").map { it.toIntOrNull() ?: -1 }
     require(parts.size == 3 && parts.all { it >= 0 } && parts[1] < 100 && parts[2] < 100) {
@@ -17,7 +15,6 @@ fun versionCodeOf(version: String): Int {
     return parts[0] * 10_000 + parts[1] * 100 + parts[2]
 }
 
-// Sem estas variáveis, o release sai sem assinatura.
 val keystorePath = providers.environmentVariable("RELEASE_KEYSTORE").orNull
 val keystorePassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").orNull
 
