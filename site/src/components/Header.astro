@@ -1,0 +1,91 @@
+---
+import type { Texts } from '../i18n/pt';
+
+const { texts } = Astro.props as { texts: Texts };
+const { header } = texts;
+---
+
+<a class="skip" href="#demo">{header.skip}</a>
+<header class="bar" data-quiet>
+  <strong>{header.name}</strong>
+  <button type="button" data-effects-toggle data-js>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8.5 6v12M15.5 6v12" /><path class="play" d="M8 5.500v13l10-6.500z" /></svg>
+    <span data-label>{header.effectsOn}</span>
+  </button>
+  <button type="button" data-sound-toggle data-js class="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" /><path class="slash" d="M3 3l18 18" /></svg>
+    <span data-label>{header.soundOff}</span>
+  </button>
+</header>
+
+<style>
+  .skip {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    padding: 12px 18px;
+    border-radius: 24px;
+    background: var(--text);
+    color: var(--ground);
+  }
+  .skip:not(:focus) {
+    translate: 0 -200%;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px var(--gutter);
+  }
+  strong {
+    margin-right: auto;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  button {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: var(--raised);
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  button:hover {
+    background: var(--raised-hover);
+  }
+  svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  button:not(.off) :is(.play, .slash),
+  .off .pause {
+    display: none;
+  }
+  @media (max-width: 699px) {
+    button {
+      padding: 0 11px;
+    }
+    button span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

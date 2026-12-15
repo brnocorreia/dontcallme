@@ -1,0 +1,174 @@
+---
+import { asleepBody, radiiToPath } from '../lib/shapes';
+
+interface Props {
+  rings?: boolean;
+}
+
+const { rings = false } = Astro.props;
+const body = radiiToPath(asleepBody);
+---
+
+<svg class="mascot" viewBox="-34 -34 68 68" data-mascot data-mood="asleep" aria-hidden="true">
+  {rings && [0, 1, 2].map((index) => <path class="ring" style={`--i:${index}`} d={body} />)}
+  <g class="breath">
+    <g class="squash">
+      <g class="turn"><path class="body" d={body} /></g>
+      <g class="face">
+        <path class="closed left" d="M-10.8-3Q-7.5 1-4.2-3" />
+        <path class="closed right" d="M4.2-3Q7.5 1 10.8-3" />
+        <g class="look">
+          <ellipse class="open left" cx="-7.4" cy="-2.2" rx="2.1" ry="3.2" />
+          <ellipse class="open right" cx="7.4" cy="-2.2" rx="2.1" ry="3.2" />
+        </g>
+        <path class="mouth" d="M-2.8 5.6Q0 8.4 2.8 5.6" />
+      </g>
+    </g>
+  </g>
+  <path class="snore" d="M16-20h4l-4 4h4" />
+  <path class="snore late" d="M16-20h4l-4 4h4" />
+</svg>
+
+<style is:global>
+  .mascot {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    --body: #b9f2a1;
+    --ink: #0b2a1e;
+  }
+  .mascot[data-mood='awake'] {
+    --body: #fff6de;
+    --ink: #3a2900;
+  }
+  .mascot g,
+  .mascot path,
+  .mascot ellipse {
+    transform-origin: 0 0;
+  }
+  .mascot .body {
+    fill: var(--body);
+    transition: fill 0.45s;
+  }
+  .mascot .ring {
+    fill: none;
+    stroke: var(--body);
+    stroke-width: 0.8;
+    opacity: 0;
+    animation: ring 4.2s linear infinite;
+    animation-delay: calc(var(--i) * -1.4s);
+  }
+  .mascot[data-mood='awake'] .ring {
+    visibility: hidden;
+  }
+  .mascot .breath {
+    animation: breath 2.6s ease-in-out infinite alternate;
+  }
+  .mascot .turn {
+    animation: turn 48s linear infinite;
+  }
+  .mascot .squash.poked {
+    animation: squash 0.7s;
+  }
+  .mascot .closed,
+  .mascot .mouth,
+  .mascot .snore {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mascot .open {
+    fill: var(--ink);
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scaleY(0);
+    transition: transform 0.14s;
+  }
+  .mascot .look {
+    transform: translate(var(--look-x, 0), var(--look-y, 0));
+    transition: transform 0.15s ease-out;
+  }
+  .mascot[data-mood='awake'] .open,
+  .mascot.peek .open.right {
+    transform: none;
+  }
+  .mascot[data-mood='awake'] .closed,
+  .mascot.peek .closed.right {
+    opacity: 0;
+  }
+  .mascot[data-mood='awake'].blink .open {
+    transform: scaleY(0.1);
+  }
+  .mascot .snore {
+    stroke: var(--body);
+    stroke-width: 1.2;
+    opacity: 0;
+    transform-origin: 18px -18px;
+    animation: snore 4.2s linear infinite;
+  }
+  .mascot .snore.late {
+    animation-delay: -2.1s;
+  }
+  .mascot[data-mood='awake'] .snore {
+    visibility: hidden;
+  }
+  @keyframes ring {
+    from {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes breath {
+    to {
+      transform: scale(1.035);
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes squash {
+    0% {
+      transform: scale(1.16, 0.84);
+    }
+    30% {
+      transform: scale(0.93, 1.07);
+    }
+    60% {
+      transform: scale(1.03, 0.97);
+    }
+  }
+  @keyframes snore {
+    from {
+      transform: none;
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(7px, -11px) scale(2);
+      opacity: 0;
+    }
+  }
+  [data-effects='off'] .mascot .snore:not(.late) {
+    opacity: 1;
+  }
+  [data-effects='off'] .mascot .ring {
+    opacity: calc(0.5 - var(--i) * 0.15);
+    transform: scale(calc(1.15 + var(--i) * 0.15));
+  }
+  .offscreen .mascot * {
+    animation-play-state: paused;
+  }
+</style>

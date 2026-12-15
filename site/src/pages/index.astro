@@ -1,0 +1,20 @@
+---
+import Demo from '../components/Demo.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import { pt as texts } from '../i18n/pt';
+import Base from '../layouts/Base.astro';
+---
+
+<Base texts={texts}>
+  <canvas class="waves" data-waves aria-hidden="true"></canvas>
+  <Header texts={texts} />
+  <main>
+    <Hero texts={texts} />
+    <Demo texts={texts} />
+  </main>
+  <script type="application/json" id="texts" is:inline set:html={JSON.stringify(texts).replaceAll('<', '\\u003c')} />
+  <script>
+    import '../lib/page';
+  </script>
+</Base>
