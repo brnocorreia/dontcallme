@@ -65,6 +65,7 @@ export const sound = {
     ringing?.disconnect();
     ringing = null;
   },
+  chime: () => [784, 988, 784].forEach((note, index) => tone(note, { at: index * 0.12, length: 0.18 })),
   hush: () => tone(240, { length: 0.35, glideTo: 70, volume: 0.1 }),
   wake: () => tone(330, { length: 0.18, glideTo: 660 }),
   sleep: () => tone(440, { length: 0.4, glideTo: 165 }),

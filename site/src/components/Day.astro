@@ -1,0 +1,293 @@
+---
+import { fill } from '../i18n/fill';
+import type { Texts } from '../i18n/pt';
+import { DAY_CALLS, DAY_START } from '../lib/dayCalls';
+import { formatMinutes } from '../lib/schedule';
+import Mascot from './Mascot.astro';
+
+const { texts } = Astro.props as { texts: Texts };
+const { day } = texts;
+const sides = ['common', 'yours'] as const;
+---
+
+<section class="day" data-day data-scene aria-labelledby="day-title">
+  <div class="view">
+    <header>
+      <div>
+        <h2 id="day-title">{day.title}</h2>
+        <p>{day.lead}</p>
+      </div>
+      <time data-day-clock aria-hidden="true">{formatMinutes(DAY_START)}</time>
+      <i class="progress" data-day-progress></i>
+    </header>
+    {
+      sides.map((side) => (
+        <div class={`side ${side}`} data-side={side} aria-hidden="true">
+          <h3>{day[side]}</h3>
+          <div class="mini">
+            <div class="idle">
+              <b data-side-clock>{formatMinutes(DAY_START)}</b>
+              {side === 'yours' && <Mascot />}
+              <span data-notice hidden />
+            </div>
+            <div class="ringing" data-side-ringing hidden>
+              <small>{day.rings}</small>
+              <strong data-side-name />
+              <span data-side-detail />
+              <i />
+            </div>
+          </div>
+          <p data-side-count>{day.none}</p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="list">
+    <h3>{day.list}</h3>
+    <ol>
+      {
+        DAY_CALLS.map(({ minute, who, ringsWithApp }) => (
+          <li>
+            {fill(ringsWithApp ? day.both : day.onlyCommon, { time: formatMinutes(minute), name: day.callers[who] })}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .day {
+    --focus: #e9f7ec;
+    position: relative;
+    height: 460svh;
+    background: #0b2a1e;
+    color: #e9f7ec;
+  }
+  .view {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    height: 100svh;
+    overflow: hidden;
+  }
+  header {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    padding: clamp(16px, 3.5vh, 36px) var(--gutter) clamp(16px, 3vh, 30px);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.2vw, 3.9rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  header p {
+    margin: 10px 0 0;
+    font-size: 1.1rem;
+  }
+  time {
+    font-size: clamp(2.4rem, 7vw, 6rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+  }
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 6px;
+    background: #ffc84f;
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: clamp(14px, 3vh, 32px) 12px clamp(14px, 3vh, 28px);
+    text-align: center;
+  }
+  .common {
+    background: #ff7d69;
+    color: #370502;
+  }
+  .yours {
+    background: #123f30;
+    color: #e9f7ec;
+  }
+  .side h3,
+  .side > p {
+    margin: 0;
+    font-size: clamp(1.05rem, 2vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .mini {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: min(86%, 270px, 55svh);
+    max-height: 520px;
+    margin: clamp(10px, 2.5vh, 24px) 0;
+    padding: 7px;
+    border-radius: 36px;
+    background: #0a0f0c;
+  }
+  .mini > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: 24px 12px 20px;
+    overflow: hidden;
+    border-radius: 29px;
+  }
+  .idle {
+    background: #2a1613;
+    color: #ffe6e0;
+  }
+  .yours .idle {
+    background: #1f5140;
+    color: #e9f7ec;
+  }
+  .idle b {
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .idle :global(.mascot) {
+    flex: 1;
+    min-height: 0;
+    max-width: 190px;
+  }
+  .idle span {
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.14);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .mini > .ringing {
+    position: absolute;
+    inset: 7px;
+    height: auto;
+    justify-content: center;
+    gap: 4px;
+    background: #fff6de;
+    color: #2e2000;
+  }
+  .ringing small {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .ringing strong {
+    font-size: clamp(1rem, 2.3vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .ringing span {
+    font-size: 0.95rem;
+  }
+  .ringing i {
+    width: 44px;
+    height: 44px;
+    margin-top: 22px;
+    border-radius: 50%;
+    background: #1b5e45;
+    animation: ripple 1s infinite;
+  }
+  .side[data-on] .mini {
+    animation: buzz 0.28s linear infinite;
+  }
+  .common[data-on] h3 {
+    animation: buzz 0.28s linear infinite;
+  }
+  .list {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(.offscreen).day * {
+    animation-play-state: paused;
+  }
+  :global(:root:not([data-effects='on'])) .day {
+    height: auto;
+  }
+  :global(:root:not([data-effects='on'])) .view {
+    position: relative;
+    height: min(100svh, 760px);
+  }
+  :global(:root:not([data-effects='on'])) .list {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 32px var(--gutter) 48px;
+    clip-path: none;
+  }
+  .list h3 {
+    margin: 0 0 8px;
+    font-size: 1.4rem;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    columns: 22rem;
+    list-style: none;
+  }
+  li {
+    padding: 5px 0;
+  }
+  @keyframes buzz {
+    25% {
+      transform: translateX(-4px) rotate(-1.2deg);
+    }
+    75% {
+      transform: translateX(4px) rotate(1.2deg);
+    }
+  }
+  @keyframes ripple {
+    from {
+      box-shadow: 0 0 0 0 rgb(27 94 69 / 0.6);
+    }
+    to {
+      box-shadow: 0 0 0 26px rgb(27 94 69 / 0);
+    }
+  }
+  @media (max-width: 699px) {
+    .mini {
+      max-height: 90vw;
+    }
+    header {
+      gap: 12px;
+    }
+    header p {
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+  }
+  @media (max-height: 500px) {
+    header p {
+      display: none;
+    }
+    .mini > div {
+      padding: 10px;
+    }
+    .ringing i {
+      display: none;
+    }
+  }
+</style>

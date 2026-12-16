@@ -1,10 +1,12 @@
 import type { Texts } from '../i18n/pt';
+import { startDay } from './day';
 import { startDemo } from './demo';
 import { $, $$ } from './dom';
 import { effects } from './effects';
 import { WaveField } from './field';
 import { Mascot } from './mascot';
 import { pageBetween } from './paging';
+import { startRoutines } from './routines';
 import { sound } from './sound';
 import { getState, pauseFor, resume, subscribe } from './store';
 
@@ -83,9 +85,8 @@ showEffects();
 
 const offscreen = new IntersectionObserver((entries) => {
   entries.forEach(({ target, isIntersecting }) => target.classList.toggle('offscreen', !isIntersecting));
-});
-$$('[data-stage]').forEach((stage) => offscreen.observe(stage));
-
+}, { rootMargin: '-1px' });
+$$('[data-stage], [data-scene]').forEach((scene) => offscreen.observe(scene));
 
 $('[data-try]').addEventListener('click', (event) => {
   if (!effects.enabled) return;
@@ -94,5 +95,8 @@ $('[data-try]').addEventListener('click', (event) => {
   $('#demo').scrollIntoView({ behavior: 'smooth' });
 });
 
-pageBetween($('[data-hero]'), $('#demo'));
 startDemo(texts);
+startRoutines(texts);
+pageBetween($('[data-hero]'), $('#demo'));
+pageBetween($('#demo'), $('[data-day]'));
+startDay(texts);

@@ -1,7 +1,11 @@
 ---
+import Day from '../components/Day.astro';
 import Demo from '../components/Demo.astro';
+import Download from '../components/Download.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Privacy from '../components/Privacy.astro';
+import Routines from '../components/Routines.astro';
 import { pt as texts } from '../i18n/pt';
 import Base from '../layouts/Base.astro';
 ---
@@ -12,6 +16,10 @@ import Base from '../layouts/Base.astro';
   <main>
     <Hero texts={texts} />
     <Demo texts={texts} />
+    <Day texts={texts} />
+    <Routines texts={texts} />
+    <Privacy texts={texts} />
+    <Download texts={texts} />
   </main>
   <script type="application/json" id="texts" is:inline set:html={JSON.stringify(texts).replaceAll('<', '\\u003c')} />
   <script>
