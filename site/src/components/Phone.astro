@@ -1,0 +1,446 @@
+---
+import type { Texts } from '../i18n/pt';
+import { CALLERS } from '../lib/callers';
+import { PAUSE_OPTIONS } from '../lib/pause';
+import Avatar from './Avatar.astro';
+import Mascot from './Mascot.astro';
+
+const { texts } = Astro.props as { texts: Texts };
+const { app } = texts;
+---
+
+<div class="phone" role="group" aria-label={app.label} data-phone>
+  <div class="screen">
+    <div class="app" data-app>
+      <div class="status-bar" aria-hidden="true"><span data-clock></span><i></i></div>
+      <div class="scroller" data-scroller tabindex="0" role="group" aria-label={texts.header.name}>
+        <div class="top">
+          <div class="face" data-phone-mascot><Mascot rings /></div>
+          <h3 data-app-title>{texts.status.asleep}</h3>
+          <p class="description" data-app-description>{app.activeDescription}</p>
+          <div class="pause" data-pause-options>
+            <p id="pause-title">{app.pauseTitle}</p>
+            <div role="group" aria-labelledby="pause-title">
+              {PAUSE_OPTIONS.map((option) => <button type="button" data-pause={option}>{app.pause[option]}</button>)}
+            </div>
+          </div>
+          <div class="countdown" data-countdown hidden>
+            <p class="remaining" data-remaining></p>
+            <p data-resumes></p>
+            <button type="button" data-resume>{app.endPause}</button>
+          </div>
+        </div>
+        <div class="history">
+          <h3>{app.historyTitle}</h3>
+          <p data-count></p>
+          <ul data-list></ul>
+          <div class="empty" data-empty>
+            <strong>{app.historyEmpty}</strong>
+            <span>{app.historyEmptyDescription}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="incoming" data-incoming hidden>
+      <p>{app.incoming}</p>
+      <div class="who">
+        {CALLERS.map(({ id }) => <div data-avatar={id} hidden><Avatar kind={id} texts={texts} /></div>)}
+      </div>
+      <strong data-incoming-name></strong>
+      <span data-incoming-detail></span>
+      <div class="answers">
+        <button type="button" class="decline" data-answer="declined">{app.decline}</button>
+        <button type="button" class="accept" data-answer="answered">{app.answer}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{
+  CALLERS.map(({ id }) => (
+    <template data-avatar-template={id}>
+      <Avatar kind={id} texts={texts} />
+    </template>
+  ))
+}
+
+<style>
+  .phone {
+    --top: #123f30;
+    --on-top: #e9f7ec;
+    width: 100%;
+    height: 100%;
+    scroll-margin: 8px;
+    padding: 9px;
+    border-radius: 48px;
+    background: #0a0f0c;
+    box-shadow:
+      inset 0 0 0 1.5px #3b4740,
+      0 30px 60px -20px rgb(0 0 0 / 0.55);
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 39px;
+    background: #f3f7f1;
+    color: #151d18;
+    font: 15px/1.4 system-ui, Roboto, sans-serif;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .status-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 26px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--on-top);
+    background: var(--top);
+    transition: background 0.45s;
+  }
+  .status-bar i {
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .scroller {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .scroller:focus-visible {
+    --focus: #6aa884;
+    outline-offset: -6px;
+    border-radius: 39px;
+  }
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 18px;
+    border-radius: 0 0 30px 30px;
+    background: var(--top);
+    color: var(--on-top);
+    --focus: var(--on-top);
+    text-align: center;
+    transition: background 0.45s;
+  }
+  .phone[data-mood='awake'] {
+    --top: #ffc84f;
+    --on-top: #2e2000;
+  }
+  .face {
+    width: 150px;
+    margin: -6px 0 -8px;
+  }
+  h3 {
+    margin: 0;
+    font: 800 27px/1.1 var(--brand);
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+  }
+  .description {
+    margin-top: 6px;
+    opacity: 0.88;
+  }
+  .pause,
+  .countdown {
+    width: 100%;
+    margin-top: 14px;
+    font: 700 15px/1.25 var(--brand);
+  }
+  .pause > div {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .pause button {
+    grid-column: span 2;
+    min-height: 48px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: rgb(233 247 236 / 0.13);
+    color: inherit;
+    transition: border-radius 0.2s, background 0.2s;
+  }
+  .pause button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .pause button:nth-child(1) {
+    border-top-left-radius: 24px;
+  }
+  .pause button:nth-child(3) {
+    border-top-right-radius: 24px;
+  }
+  .pause button:nth-child(4) {
+    border-bottom-left-radius: 24px;
+  }
+  .pause button:nth-child(5) {
+    border-bottom-right-radius: 24px;
+  }
+  .pause button:hover {
+    background: rgb(233 247 236 / 0.24);
+  }
+  .pause button:active {
+    border-radius: 24px;
+  }
+  .remaining {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .countdown button {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 12px;
+    border-radius: 25px;
+    background: var(--on-top);
+    color: var(--top);
+  }
+  .history {
+    --focus: #151d18;
+    padding: 18px 14px 20px;
+  }
+  .history h3 {
+    padding: 0 6px;
+    font-size: 22px;
+  }
+  .history > p {
+    padding: 0 6px;
+    color: #46524a;
+    font-size: 14px;
+  }
+  .history ul {
+    display: grid;
+    gap: 3px;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    list-style: none;
+  }
+  .history :global(li) {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    min-height: 64px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #fdfffb;
+  }
+  .history :global(li.new) {
+    animation: arrive 1.2s;
+  }
+  .history :global(li strong) {
+    display: block;
+    font: 700 15px/1.25 var(--brand);
+  }
+  .history :global(li span) {
+    color: #46524a;
+    font-size: 13px;
+  }
+  .history :global(li button) {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    background: #d3e8d8;
+    color: #0e2017;
+    font: 600 14px/1 system-ui, Roboto, sans-serif;
+  }
+  .history :global(li button.on) {
+    background: #1b5e45;
+    color: #fff;
+  }
+  .empty {
+    display: grid;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 18px;
+    border-radius: 20px;
+    background: #fdfffb;
+    text-align: center;
+  }
+  .empty strong {
+    font: 700 16px/1.25 var(--brand);
+  }
+  .empty span {
+    color: #46524a;
+    font-size: 14px;
+  }
+  .incoming {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    --focus: #eef6ef;
+    padding: 15% 24px 32px;
+    background: #17211c;
+    color: #eef6ef;
+    text-align: center;
+  }
+  .who {
+    position: relative;
+    width: 120px;
+    margin: 12% 0 8%;
+  }
+  .who::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #b9f2a1;
+    animation: pulse 1.3s ease-out infinite;
+  }
+  .who :global(svg) {
+    position: relative;
+    display: block;
+  }
+  .incoming strong {
+    font: 800 30px/1.1 var(--brand);
+  }
+  .incoming > span {
+    margin-top: 6px;
+    color: #b9c5bb;
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-top: auto;
+  }
+  .answers button {
+    min-height: 58px;
+    border-radius: 29px;
+    font: 700 17px/1 var(--brand);
+  }
+  .decline {
+    background: #ff7d69;
+    color: #370502;
+  }
+  .accept {
+    background: #b9f2a1;
+    color: #0b2a1e;
+  }
+  .phone[data-ringing] {
+    animation: ring-shake 0.95s linear infinite;
+  }
+  @keyframes ring-shake {
+    0%,
+    50%,
+    100% {
+      transform: none;
+    }
+    6%,
+    18%,
+    30%,
+    42% {
+      transform: translateX(-4px) rotate(-0.7deg);
+    }
+    12%,
+    24%,
+    36%,
+    46% {
+      transform: translateX(4px) rotate(0.7deg);
+    }
+  }
+  @keyframes pulse {
+    to {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      background: #b9f2a1;
+    }
+  }
+  @media (max-width: 899px) {
+    .phone {
+      border-radius: 40px;
+      padding: 7px;
+    }
+    .screen {
+      border-radius: 33px;
+    }
+    .status-bar {
+      padding-top: 9px;
+    }
+    .face {
+      width: 108px;
+      margin: -8px 0 -6px;
+    }
+    h3 {
+      font-size: 25px;
+    }
+    .description {
+      display: none;
+    }
+    .pause,
+    .countdown {
+      margin-top: 8px;
+    }
+    .history {
+      padding-top: 14px;
+    }
+  }
+  @media (max-width: 899px) and (max-height: 740px) {
+    .face {
+      width: 66px;
+      margin: -6px 0 0;
+    }
+    h3 {
+      font-size: 21px;
+    }
+    .top {
+      padding-bottom: 12px;
+    }
+    .pause p {
+      display: none;
+    }
+    .pause > div {
+      margin-top: 0;
+    }
+    .pause button {
+      min-height: 44px;
+    }
+    .remaining {
+      font-size: 26px;
+    }
+    .countdown button {
+      min-height: 44px;
+      margin-top: 8px;
+    }
+    .history {
+      padding-top: 10px;
+    }
+    .history h3 {
+      font-size: 18px;
+    }
+    .history ul {
+      margin-top: 6px;
+    }
+    .incoming {
+      padding: 24px 20px 20px;
+    }
+    .who {
+      width: 80px;
+      margin: 16px 0 12px;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import type { Texts } from '../i18n/pt';
+import type { CallerId } from '../lib/callers';
+import { cookiePath } from '../lib/shapes';
+
+interface Props {
+  kind: CallerId;
+  texts: Texts;
+}
+
+const { kind, texts } = Astro.props;
+
+const kinds = {
+  contact: { path: cookiePath(9, 0.06, 22), label: texts.demo.people.contact.name[0], colors: ['#FFD3CA', '#410001'] },
+  telemarketing: { path: cookiePath(5, 0.06, 22), label: null, colors: ['#CDE5FF', '#001D32'] },
+  courier: { path: cookiePath(4, 0.1, 22), label: '11', colors: ['#E9DDFF', '#22005D'] },
+  hidden: { path: cookiePath(8, 0.07, 22), label: '?', colors: ['#C6F0CF', '#06281A'] },
+};
+
+const { path, label, colors } = kinds[kind];
+const [background, ink] = colors;
+---
+
+<svg class="avatar" viewBox="-22 -22 44 44" aria-hidden="true">
+  <path d={path} fill={background} />
+  {
+    label ? (
+      <text y="6" text-anchor="middle" font-size="17" font-weight="700" fill={ink}>
+        {label}
+      </text>
+    ) : (
+      <path
+        transform="translate(-10 -10) scale(0.0208)"
+        fill={ink}
+        d="M792,908L570,686Q481,758 376.5,799Q272,840 162,840Q138,840 129,828Q120,816 120,798L120,636Q120,622 129,611.5Q138,601 152,598L290,570Q301,568 317.5,573Q334,578 342,586L436,680Q454,669 475,655Q496,641 512,628L56,172L112,116L848,852L792,908ZM360,716L294,650L200,670L200,758Q241,755 281,744Q321,733 360,716ZM682,572L626,516Q641,499 656.5,477Q672,455 681,436L584,338Q576,330 573,315.5Q570,301 572,292L598,152Q601,138 611.5,129Q622,120 636,120L798,120Q816,120 828,132Q840,144 840,162Q840,272 798,376.5Q756,481 682,572ZM718,360Q735,321 744,281Q753,241 758,200L670,200L652,294L718,360Z"
+      />
+    )
+  }
+</svg>

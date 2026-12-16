@@ -186,6 +186,7 @@ O [workflow de release](.github/workflows/release.yml) compila, assina e publica
 | Arquivo | Para quê |
 |---|---|
 | `dontcallme-X.Y.Z.apk` | instalar com `adb install -r` |
+| `dontcallme.apk` | o mesmo APK com nome fixo, para o botão de download do site |
 | `dontcallme-X.Y.Z.aab` | enviar à Play Store |
 | `mapping-X.Y.Z.txt.gz` | decifrar erros do código reduzido |
 | `SHA256SUMS` | conferir os downloads |

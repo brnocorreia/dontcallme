@@ -1,0 +1,39 @@
+---
+import { asleepBody, radiiToPath } from '../lib/shapes';
+
+/** As ondas sem WebGL: lisas perto do mascote e agitadas longe dele. */
+const random = (seed: number) => {
+  const value = Math.sin(seed * 127.1) * 43758.5453;
+  return (value - Math.floor(value)) * 2 - 1;
+};
+
+const waves = Array.from({ length: 13 }, (_, index) => {
+  const noise = Math.max(0, (index - 2) / 10);
+  const scale = 1.25 + index * 0.42;
+  const radii = asleepBody.map((radius, sample) => {
+    const voice = Math.max(0, Math.sin(sample * 0.14 + index * 2.1));
+    return 22.5 * scale + (radius - 22.5) * (1 - noise) + random(sample + index * 311) * noise * voice * 9;
+  });
+  return { path: radiiToPath(radii), opacity: 0.2 + noise * 0.5, width: 0.35 + noise * 0.5 };
+});
+---
+
+<svg class="static-waves" viewBox="-34 -34 68 68" aria-hidden="true">
+  {waves.map(({ path, opacity, width }) => <path d={path} opacity={opacity} stroke-width={width} />)}
+</svg>
+
+<style>
+  .static-waves {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: visible;
+    fill: none;
+    stroke: var(--wave);
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  :global([data-field='live']) .static-waves {
+    display: none;
+  }
+</style>

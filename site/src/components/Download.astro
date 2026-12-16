@@ -1,0 +1,183 @@
+---
+import { encode } from 'uqr';
+import type { Texts } from '../i18n/pt';
+import { release } from '../lib/release';
+import Mascot from './Mascot.astro';
+
+const { texts } = Astro.props as { texts: Texts };
+const { download, hero } = texts;
+const { data, size } = encode(new URL('/#baixar', Astro.site).href, { border: 2 });
+const modules = data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : []))).join('');
+---
+
+<section class="download" id="baixar" data-scene aria-labelledby="download-title">
+  <div class="call">
+    <div class="sleeper"><Mascot /></div>
+    <div class="main">
+      <h2 id="download-title">{download.title}</h2>
+      <p>{download.lead}</p>
+      <a class="button" href={release.apk}>{hero.download}</a>
+    </div>
+    <figure>
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={download.qrLabel} shape-rendering="crispEdges">
+        <path d={modules} fill="#0b2a1e" />
+      </svg>
+      <figcaption>{download.qr}</figcaption>
+    </figure>
+  </div>
+  <div class="details">
+    <div>
+      <h3>{download.stepsTitle}</h3>
+      <ol>{download.steps.map((step) => <li>{step}</li>)}</ol>
+      <a href={release.install}>{download.cable}</a>
+    </div>
+    <div>
+      <h3>{download.knowTitle}</h3>
+      <ul>{download.know.map((item) => <li>{item}</li>)}</ul>
+    </div>
+    <div>
+      <h3>{download.openTitle}</h3>
+      <p>{download.openText}</p>
+      <a href={release.repository}>{download.repository}</a>
+      <a href={release.issues}>{download.issues}</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <span>{texts.header.name}</span>
+  <a href="/licenses/bricolage-grotesque-OFL.txt">{download.font}</a>
+</footer>
+
+<style>
+  .download,
+  footer {
+    --focus: #e9f7ec;
+    padding-inline: var(--gutter);
+    background: #123f30;
+    color: #e9f7ec;
+  }
+  .download {
+    padding-block: clamp(40px, 8vh, 100px) 56px;
+    overflow: clip;
+  }
+  .call {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 210px;
+    gap: 24px clamp(24px, 4vw, 64px);
+    align-items: center;
+    max-width: 1320px;
+    margin: 0 auto clamp(48px, 10vh, 110px);
+  }
+  .sleeper {
+    margin: -8%;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(2.6rem, 5.6vw, 5.4rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .main p {
+    margin: 18px 0 24px;
+    font-size: 1.2rem;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    padding: 8px 36px;
+    border-radius: 32px;
+    background: #b9f2a1;
+    color: #0b2a1e;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  figure {
+    margin: 0;
+  }
+  figure svg {
+    display: block;
+    width: 100%;
+    border-radius: 24px;
+    background: #e9f7ec;
+  }
+  figcaption {
+    margin-top: 12px;
+    font-size: 0.95rem;
+  }
+  .details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 36px clamp(28px, 5vw, 72px);
+    max-width: 1320px;
+    margin: auto;
+  }
+  h3 {
+    margin: 0 0 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+  ol,
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  ::marker {
+    color: #b9f2a1;
+    font-weight: 800;
+  }
+  .details p {
+    margin: 0;
+  }
+  .details a {
+    display: block;
+    padding: 11px 0;
+    color: #b9f2a1;
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    align-items: center;
+    padding-bottom: 24px;
+  }
+  footer span {
+    font-weight: 800;
+  }
+  footer a {
+    padding: 11px 0;
+    color: inherit;
+  }
+  @media (max-width: 899px) {
+    .call {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sleeper {
+      width: min(62vw, 260px);
+      margin: 0 auto -10px;
+    }
+    .button {
+      width: 100%;
+    }
+  }
+  @media (pointer: coarse) and (max-width: 899px) {
+    figure {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    figure svg {
+      max-width: 190px;
+    }
+  }
+</style>
